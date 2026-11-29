@@ -207,8 +207,10 @@ body.p .choice { font-size: 22px; padding: 6px 4px; }
 #title { flex-direction: column; overflow: auto; background: var(--bg); z-index: 20; justify-content: flex-start; }
 /* centred while it fits; when a tall panel opens it starts at the top and scrolls (justify-content: center clips the top) */
 #title > .tbox { margin-block: auto; }
-#tcv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: crisp-edges; image-rendering: pixelated; }
-.tbox { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 640px; }
+#tcv { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.45) brightness(.62); image-rendering: crisp-edges; image-rendering: pixelated; }
+/* dark scrim between the art and the text: lightest at the very top and bottom, darkest behind the menu */
+#title::before { content: ""; z-index: 1; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgba(8, 5, 18, .35), rgba(8, 5, 18, .72) 30%, rgba(8, 5, 18, .8) 65%, rgba(8, 5, 18, .45)); }
+.tbox { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 640px; }
 .logo { font-family: var(--logo); font-weight: 400; font-size: clamp(30px, 8.4vw, 72px); line-height: 1; margin: 0; color: #fff; letter-spacing: -.02em; text-shadow: 0 4px 0 #2a0d3a, 0 0 24px rgba(255, 63, 164, .25); }
 .logo .c, .logo .e { color: var(--pink); }
 .logo .re, .logo .pa { cursor: inherit; user-select: none; }
@@ -219,8 +221,8 @@ body.p .choice { font-size: 22px; padding: 6px 4px; }
 .tagline { font-size: clamp(16px, 3vw, 21px); color: var(--amber); text-shadow: 0 2px 0 #000; margin: 0; width: 100%; text-align: center; }
 .tagline span { display: block; text-wrap: balance; }
 /* title menu: the CONTINUE | NEW GAME split on top, then solid buttons in a two-column grid */
-.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; width: min(480px, 100%); }
-.menu > button { font-family: var(--ui); font-size: 21px; letter-spacing: .06em; background: rgba(14, 10, 30, .94); border: 2px solid var(--line); box-shadow: 0 0 0 2px #000; color: var(--fg); text-align: center; padding: 9px 8px; cursor: pointer; }
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; width: min(480px, 100%); }
+.menu > button { font-family: var(--ui); font-size: 21px; letter-spacing: .06em; background: #0e0a1e; border: 2px solid var(--line); box-shadow: 0 0 0 2px #000; color: var(--fg); text-align: center; padding: 0 8px; min-height: 34px; line-height: 1; cursor: pointer; }
 .menu > button:hover, .menu > button:focus-visible { border-color: var(--pink); color: var(--pink); outline: none; }
 .menu > button:last-child:nth-child(even) { grid-column: 1 / -1; }
 .menu .split { grid-column: 1 / -1; }
@@ -236,22 +238,23 @@ body.p .choice { font-size: 22px; padding: 6px 4px; }
 .namebox { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
 .namebox input { font-family: var(--ui); font-size: 24px; background: #110d24; color: var(--fg); border: 1px solid var(--line); padding: 4px 10px; width: 220px; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .toastItem { transition: none; } }
-.levelnav { font-size: 20px; letter-spacing: .08em; background: rgba(10, 6, 24, .78); padding: 4px 12px; }
+.levelnav { font-size: 20px; letter-spacing: .08em; background: #0a0618; border: 1px solid var(--line); padding: 6px 12px; }
+.panelbox .levelnav { margin: 8px 0 0; text-align: center; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 0 0; }
 .levelnav a { color: var(--cyan); padding: 0 4px; }
 .levelnav a:hover, .levelnav a:focus-visible { color: var(--pink); }
 .levelnav b { color: var(--pink); padding: 0 4px; }
 
 /* title: CONTINUE | NEW GAME split button (shared by all menu styles) */
 .split { display: grid; grid-template-columns: 1fr 1fr; }
-.menu .split { grid-template-columns: 1.2fr .8fr 1.2fr; }
-.menu .split .load { background: rgba(10, 6, 24, .92); color: var(--pink); border-left: 2px solid var(--pink) !important; }
+.menu .split { grid-template-columns: 1.1fr .75fr 1.35fr; }
+.menu .split .load { background: #0a0618; color: var(--pink); border-left: 2px solid var(--pink) !important; }
 .menu .split .load:disabled { color: var(--muted); cursor: default; }
-.menu .split button { font-family: var(--ui); font-size: 24px; letter-spacing: .08em; padding: 8px 12px; cursor: pointer; text-align: center; text-shadow: none; border: 0; }
+.menu .split button { font-family: var(--ui); font-size: 22px; letter-spacing: .06em; white-space: nowrap; padding: 0 8px; min-height: 34px; line-height: 1; cursor: pointer; text-align: center; text-shadow: none; border: 0; }
 .menu .split button::before { content: none; }
 .menu .split .cont { background: var(--pink); color: #12061a; }
-.menu .split .new { background: rgba(10, 6, 24, .92); color: var(--pink); }
+.menu .split .new { background: #0a0618; color: var(--pink); }
 .menu .split button:hover:not(:disabled), .menu .split button:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
-.menu .split .cont:disabled { background: rgba(10, 6, 24, .92); color: var(--muted); cursor: default; }
+.menu .split .cont:disabled { background: #0a0618; color: var(--muted); cursor: default; }
 .split { border: 2px solid var(--pink); box-shadow: 0 0 0 2px #000; }
 .split .new { border-left: 2px solid var(--pink) !important; }
 
@@ -342,8 +345,8 @@ body.t .choice { font-size: 20px; padding: 8px 4px; }
   .tag { font-size: 16px; }
   .tagline { font-size: 15px; }
   .menu { gap: 5px; margin-top: 2px; }
-  .menu > button { padding: 5px 8px; font-size: 19px; min-height: 34px; }
-  .menu .split button { padding: 4px 10px; font-size: 21px; min-height: 34px; }
+  .menu > button { padding: 0 8px; font-size: 19px; min-height: 34px; }
+  .menu .split button { padding: 0 10px; font-size: 21px; min-height: 34px; }
   .small { font-size: 15px; }
   .levelnav { font-size: 16px; padding: 2px 10px; }
 }
@@ -21322,16 +21325,16 @@ function showTitle() {
   bNew.addEventListener("click", go(() => newGame(panel)));
   const first = [saved ? bCont : bNew];
   add("HOW TO PLAY", () => toggle(panel, howTo));
-  if (!DEMO && Object.keys(RP.acts).length > 1) add("CHAPTER SELECT", () => { chapters(panel); themeSync(2000); });
+  const hasChapters = !DEMO && Object.keys(RP.acts).length > 1;
+  if (hasChapters) add("CHAPTER SELECT", () => { chapters(panel); themeSync(2000); });
   add("JUKEBOX", () => toggle(panel, jukebox));
   add("MINI-GAMES", () => toggle(panel, arcade));
   add("CREDITS", () => toggle(panel, credits));
   // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
   const bSnd = add("", () => RP.toggleMute());
   bSnd.dataset.muteLabel = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON");
-  if (DEMO) el("p", { cls: "small", text: "Level " + DEMO.level + " of " + DEMO.names.length + ": " + DEMO.names[DEMO.level - 1] + ", plus all eight mini-games in the arcade. Sound on helps." }, box);
-  else el("p", { cls: "small", text: "Five levels. Eight mini-games. Sound on helps." }, box);
-  if (SITE) levelNav(box);
+  if (DEMO) el("p", { cls: "small", text: "Level " + DEMO.level + " of " + DEMO.names.length + ": " + DEMO.names[DEMO.level - 1] }, box);
+  if (SITE && !hasChapters) levelNav(box); // the full game keeps these links inside CHAPTER SELECT
   setTimeout(() => first[0] && first[0].focus({ preventScroll: true }), 50);
   // the title theme starts on the first click or key (browsers won't play sound before that)
   themeOn = false;
@@ -21468,6 +21471,7 @@ function chapters(panel) {
     if (!open) { b.disabled = true; return; }
     b.addEventListener("click", async () => { closeTitle(); RP.reset(); RP.state.name = store.get("reparte.name") || "DJ NOBODY"; await RP.startAct(a.n); });
   });
+  if (SITE) levelNav(panel);
 }
 /* MINI-GAMES: a grid of cabinet tiles; picking one opens its card (what it is, where it's from, your best score)
    and PLAY starts it. Best scores are kept per mini-game */
