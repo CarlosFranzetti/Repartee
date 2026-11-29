@@ -102,16 +102,16 @@ function showTitle() {
   bNew.addEventListener("click", go(() => newGame(panel)));
   const first = [saved ? bCont : bNew];
   add("HOW TO PLAY", () => toggle(panel, howTo));
-  if (!DEMO && Object.keys(RP.acts).length > 1) add("CHAPTER SELECT", () => { chapters(panel); themeSync(2000); });
+  const hasChapters = !DEMO && Object.keys(RP.acts).length > 1;
+  if (hasChapters) add("CHAPTER SELECT", () => { chapters(panel); themeSync(2000); });
   add("JUKEBOX", () => toggle(panel, jukebox));
   add("MINI-GAMES", () => toggle(panel, arcade));
   add("CREDITS", () => toggle(panel, credits));
   // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
   const bSnd = add("", () => RP.toggleMute());
   bSnd.dataset.muteLabel = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON");
-  if (DEMO) el("p", { cls: "small", text: "Level " + DEMO.level + " of " + DEMO.names.length + ": " + DEMO.names[DEMO.level - 1] + ", plus all eight mini-games in the arcade. Sound on helps." }, box);
-  else el("p", { cls: "small", text: "Five levels. Eight mini-games. Sound on helps." }, box);
-  if (SITE) levelNav(box);
+  if (DEMO) el("p", { cls: "small", text: "Level " + DEMO.level + " of " + DEMO.names.length + ": " + DEMO.names[DEMO.level - 1] }, box);
+  if (SITE && !hasChapters) levelNav(box); // the full game keeps these links inside CHAPTER SELECT
   setTimeout(() => first[0] && first[0].focus({ preventScroll: true }), 50);
   // the title theme starts on the first click or key (browsers won't play sound before that)
   themeOn = false;
@@ -248,6 +248,7 @@ function chapters(panel) {
     if (!open) { b.disabled = true; return; }
     b.addEventListener("click", async () => { closeTitle(); RP.reset(); RP.state.name = store.get("reparte.name") || "DJ NOBODY"; await RP.startAct(a.n); });
   });
+  if (SITE) levelNav(panel);
 }
 /* MINI-GAMES: a grid of cabinet tiles; picking one opens its card (what it is, where it's from, your best score)
    and PLAY starts it. Best scores are kept per mini-game */
