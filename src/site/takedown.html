@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>re:parteé: removal requests</title>
+<meta name="description" content="How to ask for a name, a description or a piece of music to be removed from re:parteé.">
+<meta name="theme-color" content="#05030a">
+<style>
+{{FONTS}}
+:root { color-scheme: dark; --bg: #05030a; --line: #2d2456; --pink: #ff3fa4; --cyan: #62e6ff; --amber: #ffc44d; --fg: #efeaff; --muted: #8c84b8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: "VT323", ui-monospace, monospace; color: var(--fg); background: var(--bg); min-height: 100dvh; display: flex; justify-content: center; }
+.bg { position: fixed; inset: 0; background: url("title-art.png") 72% bottom / cover no-repeat; image-rendering: pixelated; }
+.bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(5, 3, 10, .94) 0%, rgba(5, 3, 10, .86) 50%, rgba(5, 3, 10, .7) 100%); }
+main { position: relative; width: 100%; max-width: 520px; padding: max(28px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+h1 { font: 400 clamp(18px, 6vw, 26px)/1.3 "Press Start 2P", monospace; margin: 14px 0 2px; color: #fff; text-align: center; text-shadow: 0 3px 0 #2a0d3a; }
+h1 b { color: var(--pink); font-weight: 400; }
+p { margin: 0; font-size: 23px; line-height: 1.15; }
+.box { border: 2px solid var(--line); background: rgba(12, 9, 25, .92); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+a.btn { display: block; padding: 14px; min-height: 48px; border: 2px solid var(--line); background: rgba(12, 9, 25, .92); color: var(--fg); text-decoration: none; font-size: 24px; text-align: center; }
+a.btn:hover, a.btn:focus-visible { border-color: var(--cyan); outline: none; }
+a.btn.primary { background: var(--pink); border-color: var(--pink); color: #12061a; font: 400 13px/1.5 "Press Start 2P", monospace; padding: 16px 12px; }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main>
+  <h1>Removal <b>requests</b></h1>
+  <div class="box">
+    <p>re:parteé is a non-commercial fan project: a free pixel-art DJ game. Record names, labels and artists are named in it as homage. All music in the game is synthesized in your browser from code. Each record plays a newly generated loop in its tempo and style: no recordings, samples, melodies or lyrics from the originals are used.</p>
+    <p>If you hold rights in, or are named in, something here and would like a name, a description or a loop removed or changed, please say so.</p>
+  </div>
+  <a class="btn primary" href="https://github.com/CarlosFranzetti/Repartee/issues/new?template=takedown.yml">ASK FOR SOMETHING TO BE REMOVED</a>
+  <div class="box"><p>Requests are answered and acted on as soon as they are seen. The form asks who you are, what should change and where it appears. Please do not put private details in it.</p></div>
+  <a class="btn" href="/">Back to the game</a>
+</main>
+</body>
+</html>

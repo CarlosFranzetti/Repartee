@@ -1,0 +1,46 @@
+name: Removal request
+description: Ask for a name, a description or a piece of music to be removed or changed in re:parteé.
+title: "Removal request: "
+labels: ["takedown"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        re:parteé is a non-commercial fan project. Requests are answered and acted on as soon as they are seen.
+        Please do not post private data (home address, phone number and so on) in this public form.
+  - type: textarea
+    id: who
+    attributes:
+      label: Who you are and your relation to the work
+      description: For example "I am the artist", "I run the label", "I represent the rights holder".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you want removed or changed
+      description: The record, artist, label, loop or text, and whether you want it removed or reworded.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where it appears
+      description: A page, a link, a level or a line of text in the game, as exactly as you can.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+    validations:
+      required: false
+  - type: dropdown
+    id: contact
+    attributes:
+      label: How would you like to hear back?
+      options:
+        - A reply on this issue is fine
+        - Please ask me to share a contact method in the thread
+    validations:
+      required: true
