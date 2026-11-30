@@ -1780,7 +1780,7 @@ function tone(t, dest, type, freq, vol, a, d, f2) {
 }
 const snare = (t, d, v = 0.5) => { noise(t, d, "bandpass", 1900, v, 0.16, 0.8); tone(t, d, "triangle", 190, v * 0.5, 0.002, 0.08, 140); };
 const clap = (t, d, v = 0.5) => { [0, 0.011, 0.022].forEach(o => noise(t + o, d, "bandpass", 1300, v * 0.8, 0.03, 1.2)); noise(t + 0.03, d, "bandpass", 1200, v, 0.18, 1); };
-const hat = (t, d, v = 0.18, open = false) => noise(t, d, "highpass", 7600, v, open ? 0.22 : 0.04);
+const hat = (t, d, v = 0.18, open = false, hf = 7600) => noise(t, d, "highpass", hf, v, open ? 0.22 : 0.04);
 const shaker = (t, d, v = 0.08) => noise(t, d, "bandpass", 6000, v, 0.06, 2);
 const conga = (t, d, f, v = 0.35) => { tone(t, d, "sine", f, v, 0.002, 0.18, f * 0.92); noise(t, d, "bandpass", f * 4, v * 0.15, 0.02); };
 const cowbell = (t, d, v = 0.12) => { tone(t, d, "square", 540, v, 0.001, 0.12); tone(t, d, "square", 800, v * 0.7, 0.001, 0.12); };
@@ -1802,24 +1802,45 @@ function chord(t, dest, notes, len, kind, vol = 0.12, cut = 2200) {
   const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cut; f.Q.value = 1;
   const g = AC.createGain();
   if (kind === "pad") { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + len * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + len); }
+  else if (kind === "strings") { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.25, len * 0.2)); g.gain.setValueAtTime(vol, t + len * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + len); }
+  else if (kind === "piano") { env(g, t, 0.002, vol * 1.6, len * 0.85); f.frequency.setValueAtTime(cut * 1.9, t); f.frequency.exponentialRampToValueAtTime(Math.max(300, cut * 0.45), t + len * 0.8); }
   else if (kind === "epiano") env(g, t, 0.004, vol * 1.3, len * 0.9);
   else env(g, t, 0.003, vol * 1.4, Math.min(0.28, len));
   f.connect(g); g.connect(dest);
   notes.forEach(n => {
     [-5, 5].forEach(det => {
-      const o = AC.createOscillator(); o.type = kind === "epiano" ? "triangle" : kind === "organ" ? "square" : "sawtooth";
+      const o = AC.createOscillator(); o.type = kind === "epiano" || kind === "piano" ? "triangle" : kind === "organ" ? "square" : "sawtooth";
       o.frequency.value = midi(n); o.detune.value = det + (kind === "eurodance" ? det * 2 : 0);
       o.connect(f); o.start(t); o.stop(t + len + 0.1);
     });
   });
 }
-function lead(t, dest, note, len, vol = 0.1, vib = true) {
+function lead(t, dest, note, len, vol = 0.1, vib = true, bm = 1) {
   const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
   o.type = "sawtooth"; o.frequency.value = midi(note);
   if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.2; lg.gain.value = 6; l.connect(lg); lg.connect(o.detune); l.start(t); l.stop(t + len + 0.1); }
-  f.type = "lowpass"; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2200, t + 0.08); f.frequency.linearRampToValueAtTime(1300, t + len); f.Q.value = 2;
+  f.type = "lowpass"; f.frequency.setValueAtTime(900 * bm, t); f.frequency.linearRampToValueAtTime(2200 * bm, t + 0.08); f.frequency.linearRampToValueAtTime(1300 * bm, t + len); f.Q.value = 2;
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.06); g.gain.setValueAtTime(vol, t + len * 0.8); g.gain.exponentialRampToValueAtTime(0.001, t + len);
   o.connect(f); f.connect(g); g.connect(dest); o.start(t); o.stop(t + len + 0.05);
+}
+
+/* style-profile voices: a bass with optional glide and resonance, and a short filtered blip (bleeps, arpeggios) */
+function sbass(t, dest, note, len, o) {
+  const osc = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  osc.type = o.wave;
+  if (o.from) { osc.frequency.setValueAtTime(midi(o.from), t); osc.frequency.exponentialRampToValueAtTime(midi(note), t + 0.07); } else osc.frequency.setValueAtTime(midi(note), t);
+  f.type = "lowpass"; f.Q.value = o.q;
+  f.frequency.setValueAtTime(o.cut * (1.4 + o.env * (1 + o.acc)), t); f.frequency.exponentialRampToValueAtTime(Math.max(90, o.cut * 0.4), t + len * 0.9);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + 0.006); g.gain.setValueAtTime(o.vol, t + len * 0.75); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  osc.connect(f); f.connect(g); g.connect(dest); osc.start(t); osc.stop(t + len + 0.02);
+  if (o.sub) { const s2 = AC.createOscillator(), g2 = AC.createGain(); s2.type = "sine"; s2.frequency.value = midi(note - 12); g2.gain.setValueAtTime(o.vol * 0.7, t); g2.gain.exponentialRampToValueAtTime(0.001, t + len); s2.connect(g2); g2.connect(dest); s2.start(t); s2.stop(t + len + 0.02); }
+}
+function blip(t, dest, note, len, vol, type, cut) {
+  const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = type; o.frequency.value = midi(note);
+  f.type = "lowpass"; f.Q.value = 3; f.frequency.setValueAtTime(cut * 1.8, t); f.frequency.exponentialRampToValueAtTime(Math.max(300, cut * 0.5), t + len);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(f); f.connect(g); g.connect(dest); o.start(t); o.stop(t + len + 0.03);
 }
 
 /* ---------------- genres ---------------- */
@@ -1859,6 +1880,116 @@ const SCALES = {
 const PROGS = [[0, 0, 5, 3], [0, 5, 3, 4], [0, 3, 0, 5], [0, 0, 0, 0], [0, 8, 5, 7], [0, 10, 8, 7]];
 audio.genres = Object.keys(G);
 
+/* ---------------- style profiles ----------------
+   A profile (RP.data.recordStyles[recordId]) steers a loop with facts that belong to nobody: key, mode, swing, the
+   drum-pattern family and kit character, the TYPE of bass, the chord instrument and rhythm, the kind of lead, brightness
+   and density. Every note is still generated here by the seeded sequencer, inside the key and mode; nothing is copied
+   from a recording. Anything a profile leaves out falls back to the genre template, so a record without a profile (or
+   with noStyle) is generated exactly as before. */
+const MODES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], mixolydian: [0, 2, 4, 5, 7, 9, 10], lydian: [0, 2, 4, 6, 7, 9, 11] };
+const PCS = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
+// common progressions per mode, as scale-degree indices (0 = I/i)
+const MODE_PROGS = { minor: [[0, 5, 2, 6], [0, 6, 5, 6], [0, 3, 6, 2], [0, 0, 5, 6]], major: [[0, 4, 5, 3], [0, 5, 3, 4], [0, 3, 0, 4], [0, 5, 1, 4]], dorian: [[0, 3, 0, 6], [0, 1, 0, 3]], phrygian: [[0, 1, 0, 6]], mixolydian: [[0, 6, 3, 0]], lydian: [[0, 1, 0, 1]] };
+// drum-pattern families with their kit character (kick shape, hat brightness, clap weight)
+const KITS = {
+  house909:   { k: "x...x...x...x...", c: "....x.......x...", h: ".o.o.o.o.o.o.o.o", o: "..x...x...x...x.", kick: { vol: 0.95, f0: 150, f1: 45, dec: 0.32 }, hf: 7600, clapVol: 1, hatVol: 1 },
+  nycGarage:  { k: "x...x...x...x...", c: "....x.......x...", h: "o.x.o.x.o.x.o.x.", sh: "xxxxxxxxxxxxxxxx", rim: "...x.......x..x.", kick: { vol: 0.85, f0: 135, f1: 44, dec: 0.34 }, hf: 7200, clapVol: 0.9, hatVol: 0.9 },
+  deepHouse:  { k: "x...x...x...x...", c: "....x.......x...", h: "..x...x...x...x.", o: "..x...x...x...x.", sh: "x.x.x.x.x.x.x.x.", kick: { vol: 0.9, f0: 125, f1: 40, dec: 0.4 }, hf: 6800, clapVol: 0.8, hatVol: 0.85 },
+  tr909raw:   { k: "x...x...x...x...", c: "....x.......x...", h: "oxoxoxoxoxoxoxox", o: "..x...x...x...x.", kick: { vol: 1, f0: 165, f1: 48, dec: 0.3 }, hf: 8200, clapVol: 1.1, hatVol: 1.1 },
+  discoMachine: { k: "x...x...x...x...", sn: "....x.......x...", h: "o.o.o.o.o.o.o.o.", o: "..x...x...x...x.", kick: { vol: 0.85, f0: 130, f1: 55, dec: 0.22 }, hf: 8000, clapVol: 1, hatVol: 1 },
+  pianoHouse: { k: "x...x...x...x...", c: "....x.......x...", h: "..x...x...x...x.", sh: "x.x.x.x.x.x.x.x.", kick: { vol: 0.9, f0: 145, f1: 46, dec: 0.3 }, hf: 7400, clapVol: 1, hatVol: 0.95 }
+};
+const KIT_KEYS = ["k", "c", "sn", "h", "o", "sh", "rim", "cb", "conga", "clave"];
+const BASS_DEF = {   // wave, base volume, cutoff, resonance, filter-envelope depth
+  acid:  { wave: "sawtooth", vol: 0.3, cut: 520, q: 14, env: 2 },
+  seq16: { wave: "sawtooth", vol: 0.27, cut: 650, q: 4, env: 1.6, sub: true },
+  octave: { wave: "sawtooth", vol: 0.3, cut: 700, q: 3, env: 0.6 },
+  saw:   { wave: "sawtooth", vol: 0.28, cut: 650, q: 3, env: 0.6 },
+  pluck: { wave: "square", vol: 0.26, cut: 600, q: 5, env: 1.2 },
+  sub:   { wave: "sine", vol: 0.5, cut: 700, q: 1, env: 0.3 },
+  organ: { wave: "sawtooth", vol: 0.3, cut: 900, q: 3, env: 0.6 }
+};
+const CHORD_DEF = {  // chord() kind, volume, cutoff, length in steps (0 = a whole bar)
+  organ: { kind: "organ", vol: 0.07, cut: 1800, len: 1.5 }, piano: { kind: "piano", vol: 0.075, cut: 2600, len: 3 }, epiano: { kind: "epiano", vol: 0.07, cut: 2600, len: 4 },
+  strings: { kind: "strings", vol: 0.05, cut: 2200, len: 0 }, pad: { kind: "pad", vol: 0.06, cut: 1600, len: 0 }
+};
+function buildStyle(S, spec, seed, root0) {
+  const sr = mulberry(((seed >>> 0) ^ 0x9E3779B9) >>> 0);
+  const ST = { sw: typeof S.swing === "number" ? S.swing : null, bright: S.brightness == null ? 1 : S.brightness, dens: S.density == null ? 0.5 : S.density };
+  const mode = MODES[S.mode] ? S.mode : (/major/.test(spec.scale || "") ? "major" : "minor");
+  const scale = MODES[mode];
+  let root = root0; const pc = typeof S.key === "number" ? ((S.key % 12) + 12) % 12 : PCS[S.key];
+  if (pc != null) { root = 36 + pc; if (root > 42) root -= 12; }
+  ST.root = root; ST.mode = mode;
+  const degIdx = (S.prog && S.prog.length ? S.prog : MODE_PROGS[mode][Math.floor(sr() * MODE_PROGS[mode].length)]).slice(0, 4); while (degIdx.length < 4) degIdx.push(degIdx[degIdx.length % (degIdx.length || 1)] || 0);
+  const at = j => scale[j % 7] + 12 * Math.floor(j / 7);          // semitones above the root for scale step j
+  ST.degs = degIdx.map(at); ST.prog = degIdx;
+  const tones = (idx, ext) => [0, 2, 4].concat(ext >= 7 ? [6] : [], ext >= 9 ? [8] : []).map(k => at(idx + k));   // stacked thirds inside the mode
+  // drums
+  if (S.kit) {
+    const K = typeof S.kit === "string" ? { family: S.kit } : S.kit, fam = KITS[K.family] || KITS.house909;
+    const P = {}; KIT_KEYS.forEach(k => { const str = K[k] != null ? K[k] : fam[k]; P[k] = str ? x16(str) : null; });
+    ST.P = P;
+    const br = Math.sqrt(ST.bright);
+    ST.kit = { kick: Object.assign({}, fam.kick, K.kick || {}), hf: (K.hf || fam.hf) * br, clapVol: K.clapVol != null ? K.clapVol : fam.clapVol, hatVol: K.hatVol != null ? K.hatVol : fam.hatVol, snareLayer: !!K.snareLayer };
+  }
+  // bass
+  const B = S.bass;
+  if (B) {
+    const kind = BASS_DEF[B.type] ? B.type : "sub", D = BASS_DEF[kind];
+    const busy = B.busy != null ? B.busy : 0.3 + ST.dens * 0.4;
+    let pat;
+    if (typeof B.pattern === "string") pat = x16(B.pattern).map(v => v ? 1 : 0);
+    else if (kind === "seq16" || kind === "acid") pat = Array.from({ length: 16 }, (_, s) => (s === 0 || sr() < (kind === "acid" ? 0.55 + busy * 0.4 : 1)) ? 1 : 0);
+    else if (kind === "octave") pat = Array.from({ length: 16 }, (_, s) => (busy > 0.7 ? 1 : (s % 2 === 0 ? 1 : 0)));
+    else pat = Array.from({ length: 16 }, (_, s) => (s === 0 || sr() < busy * (s % 4 === 0 ? 0.9 : s % 2 === 0 ? 0.55 : 0.3)) ? 1 : 0);
+    // note table: [bar][step] -> semitones above the root, inside the mode and the bar's chord
+    const bn = [], acc = [], slide = [];
+    const aseq = Array.from({ length: 16 }, () => { const j = [0, 0, 0, 2, 4, 4, 7, 3, 6][Math.floor(sr() * 9)]; return at(j) + (sr() < 0.2 ? 12 : 0); });
+    const tpl = Array.from({ length: 16 }, (_, s) => s === 0 ? 0 : [0, 0, 0, 1, 2, 2, 3][Math.floor(sr() * 7)]);   // 0 root, 1 third, 2 fifth, 3 octave
+    for (let bar = 0; bar < 4; bar++) {
+      const ch = tones(degIdx[bar], 0), row = []; let hit = 0;
+      for (let s = 0; s < 16; s++) {
+        if (kind === "acid") row.push(aseq[s]);
+        else if (kind === "octave") { row.push(ST.degs[bar] + (pat[s] && (hit++ % 2) ? 12 : 0)); }
+        else if (kind === "seq16") row.push([ch[0], ch[1], ch[2], ch[0] + 12][tpl[s]]);
+        else { const r = sr(); row.push(s === 0 || r > busy * 0.8 ? ch[0] : r > busy * 0.45 ? ch[2] : ch[0] + 12); }
+      }
+      bn.push(row);
+    }
+    for (let s = 0; s < 16; s++) { acc.push(sr() < 0.3 ? 1 : 0); slide.push(kind === "acid" && sr() < (B.slide != null ? B.slide : 0.25) ? 1 : 0); }
+    ST.bass = { kind, pat, bn, acc, slide, oct: 12 * (B.register || 0) + (kind === "acid" ? 12 : 0), D, vol: B.vol || D.vol, cut: (B.cut || D.cut) * ST.bright, q: B.res != null ? B.res : D.q, lenMul: B.len || 1 };
+  }
+  // chords
+  const C = S.chords;
+  if (C) {
+    const inst = C.inst || "none";
+    if (inst === "none") ST.chords = { none: true };
+    else {
+      const D = CHORD_DEF[inst] || CHORD_DEF.pad, r = C.rhythm || (D.len ? "stabs" : "sustained");
+      let steps;
+      if (/^[xo.]{16}$/.test(r)) steps = x16(r);
+      else if (r === "offbeat") steps = x16("..x...x...x...x.");
+      else if (r === "sustained") steps = x16("x...............");
+      else { const opts = C.density === "sparse" || ST.dens < 0.4 ? ["..x.......x.....", "x.....x........."] : ["..x...x.......x.", "...x..x....x....", "x.....x...x.....", "..x..x....x..x.."]; steps = x16(opts[Math.floor(sr() * opts.length)]); }
+      ST.chords = { D, steps, sustained: r === "sustained" || !D.len, notes: [0, 1, 2, 3].map(b => tones(degIdx[b], C.ext || 7).map(x => root + 24 + 12 * (C.octave || 0) + x)), vol: C.vol || D.vol, cut: D.cut * ST.bright };
+    }
+  }
+  // lead
+  const Ld = S.lead;
+  if (Ld) {
+    const type = Ld.type || "none";
+    if (type === "none") ST.lead = { none: true };
+    else {
+      const dens = Ld.density != null ? Ld.density : ST.dens, pool = [0, 1, 2, 4, 5, 7, 8, 9].map(at);
+      const mask = Array.from({ length: 16 }, (_, s) => (type === "bleeps" ? (sr() < 0.08 + dens * 0.22) : (s % (Ld.rate === 16 ? 1 : 2) === 0)) ? 1 : 0);
+      const bl = Array.from({ length: 16 }, () => pool[Math.floor(sr() * pool.length)]);
+      ST.lead = { type, rate: Ld.rate === 16 ? 1 : 2, mask, bl, vol: Ld.vol || (type === "arp" ? 0.045 : 0.05), cut: (Ld.cut || (type === "arp" ? 2200 : 3200)) * ST.bright, oct: Ld.octave || 0, tones: [0, 1, 2, 3].map(b => tones(degIdx[b], 7)) };
+    }
+  }
+  return ST;
+}
+
 /* ---------------- loops & scheduler ---------------- */
 const loops = new Set();
 let timer = null;
@@ -1895,7 +2026,7 @@ function loop(opts = {}) {
   drums.gain.value = spec.soft ? 0.55 : 0.9; music.gain.value = 0.9;
   drums.connect(filt); music.connect(filt); filt.connect(out);
   out.connect(opts.dest || (opts.bus === "sfx" ? sfxBus : musicBus));
-  const root = 33 + Math.floor(rnd() * 10) + (spec.dark ? -2 : 0);
+  let root = 33 + Math.floor(rnd() * 10) + (spec.dark ? -2 : 0);
   const prog = PROGS[Math.floor(rnd() * PROGS.length)];
   const bp = x16(spec.bp[Math.floor(rnd() * spec.bp.length)]);
   const pat = k => spec[k] ? x16(spec[k]) : null;
@@ -1905,9 +2036,13 @@ function loop(opts = {}) {
   const lp = []; for (let i = 0; i < 16; i++) lp.push(rnd() < 0.28 ? leadNotes[Math.floor(rnd() * leadNotes.length)] : 0);
   const acidSeq = []; for (let i = 0; i < 16; i++) acidSeq.push([0, 0, 12, 3, 7, 0, 10, 12][Math.floor(rnd() * 8)] + (rnd() < 0.2 ? 12 : 0));
   const accents = []; for (let i = 0; i < 16; i++) accents.push(rnd() < 0.3 ? 1 : 0);
+  // a style profile (all draws above are unchanged, so a profile only adds to them) re-keys the loop and overrides what it sets
+  const ST = opts.style ? buildStyle(opts.style, spec, opts.seed || 1, root) : null;
+  if (ST) { root = ST.root; if (ST.P) Object.assign(P, ST.P); if (opts.style.kit && opts.style.kit.soft) drums.gain.value = 0.55; }
+  L.pattern = () => JSON.stringify({ genre, root, bp, P, stabSteps, lp, acidSeq, accents, prog, sw: spec.sw || 0, style: ST });
   const stepDur = () => 60 / L.bpm / 4;
   L.advance = () => {
-    const sw = spec.sw || 0;
+    const sw = ST && ST.sw != null ? ST.sw : (spec.sw || 0);
     L.next += stepDur() * (L.step % 2 === 0 ? 1 + sw : 1 - sw);
     L.step++;
   };
@@ -1918,11 +2053,12 @@ function loop(opts = {}) {
     if (spec.slow && false) return;
     const on = (p) => p && p[s];
     // drums
-    if (on(P.k) && !(e <= 1 && genre === "ambient")) kick(t, drums, spec.soft ? 0.55 : 0.95, genre === "techno" ? 130 : 150, genre === "hip-hop" ? 50 : 45, genre === "techno" ? 0.4 : 0.32);
-    if (e >= 2 && on(P.h)) hat(t, drums, 0.14 * P.h[s]);
-    if (e >= 3 && on(P.c)) clap(t, drums, 0.42);
+    const K = ST && ST.kit;
+    if (on(P.k) && !(e <= 1 && genre === "ambient")) { const kk = K && K.kick; kick(t, drums, kk ? kk.vol : spec.soft ? 0.55 : 0.95, kk ? kk.f0 : genre === "techno" ? 130 : 150, kk ? kk.f1 : genre === "hip-hop" ? 50 : 45, kk ? kk.dec : genre === "techno" ? 0.4 : 0.32); }
+    if (e >= 2 && on(P.h)) { if (K) hat(t, drums, 0.14 * P.h[s] * K.hatVol, false, K.hf); else hat(t, drums, 0.14 * P.h[s]); }
+    if (e >= 3 && on(P.c)) clap(t, drums, K ? 0.42 * K.clapVol : 0.42);
     if (e >= 2 && on(P.sn)) snare(t, drums, 0.45);
-    if (e >= 4 && on(P.o)) hat(t, drums, 0.12, true);
+    if (e >= 4 && on(P.o)) { if (K) hat(t, drums, 0.12, true, K.hf); else hat(t, drums, 0.12, true); }
     if (e >= 3 && on(P.sh)) shaker(t, drums, 0.05);
     if (e >= 3 && on(P.rim)) rim(t, drums, 0.14);
     if (e >= 3 && on(P.cb)) cowbell(t, drums, 0.08);
@@ -1931,7 +2067,17 @@ function loop(opts = {}) {
     if (genre === "techno" && e >= 2 && s % 4 === 2) { kick(t, drums, 0.25, 70, 40, 0.25); }
     // bass
     const bnote = root + deg;
-    if (bp[s] || (spec.acid)) {
+    const SB = ST && ST.bass;
+    if (SB) {
+      if (SB.pat[s]) {
+        const note = root + SB.oct + SB.bn[bar][s], len = stepDur() * (SB.kind === "sub" ? 3 : SB.kind === "acid" ? 1.1 : SB.kind === "octave" ? 1.6 : 0.95) * SB.lenMul;
+        if (SB.kind === "organ") bass(t, music, note, stepDur() * 1.8 * SB.lenMul, "organ", SB.vol, SB.cut);
+        else {
+          const prev = SB.slide[s] && s > 0 && SB.pat[s - 1] ? root + SB.oct + SB.bn[bar][s - 1] : 0;
+          sbass(t, music, note, len, { wave: SB.D.wave, vol: SB.vol * (SB.kind === "acid" && SB.acc[s] ? 1.25 : 1), cut: SB.cut * (SB.kind === "acid" ? 0.7 + 0.8 * (0.5 + 0.5 * Math.sin(step / 24)) : 1), q: SB.q, env: SB.D.env, acc: SB.kind === "acid" ? SB.acc[s] : 0, from: prev && prev !== note ? prev : 0, sub: !!SB.D.sub });
+        }
+      }
+    } else if (bp[s] || (spec.acid)) {
       const kind = spec.bass;
       if (kind === "acid") { if (bp[s]) bass(t, music, root + 12 + acidSeq[s], stepDur() * 0.9, "acid", 0.32, 380 + 900 * (0.5 + 0.5 * Math.sin(step / 24)), accents[s]); }
       else if (kind === "octave") bass(t, music, bnote + (s % 2 ? 12 : 0), stepDur() * 1.6, "saw", 0.3, 700);
@@ -1941,10 +2087,20 @@ function loop(opts = {}) {
     // chords
     const sc = SCALES[spec.scale] || SCALES.minor7;
     const notes = sc.map(i => root + 24 + deg + i);
+    const SC = ST && ST.chords, SL = ST && ST.lead;
+    if (SC) {
+      if (!SC.none && SC.steps[s] && e >= (SC.sustained ? 1 : 2)) chord(t, music, SC.notes[bar], stepDur() * (SC.D.len || 16), SC.D.kind, SC.vol, SC.cut);
+    } else {
     if (spec.ch === "pad" || spec.ch2 === "strings" || spec.ch === "strings") { if (s === 0 && e >= 1) chord(t, music, notes, stepDur() * 16, "pad", 0.06, 1600); }
     if ((spec.ch === "stab" || spec.ch === "organ" || spec.ch === "eurodance") && e >= 2 && stabSteps[s]) chord(t, music, notes, stepDur() * 1.5, spec.ch, spec.ch === "eurodance" ? 0.08 : 0.07, spec.ch === "organ" ? 1800 : 2400);
     if ((spec.ch === "epiano" || spec.ch2 === "epiano") && e >= 1 && (s === 0 || s === 6 || s === 10)) chord(t, music, notes, stepDur() * 4, "epiano", 0.07, 2600);
-    if (spec.lead && e >= 4 && lp[s] && (bar % 2 === 1 || genre === "smooth jazz")) lead(t, music, lp[s] + deg, stepDur() * 2.5, genre === "smooth jazz" ? 0.09 : 0.06, true);
+    }
+    if (SL) {
+      if (!SL.none && e >= 3 && SL.mask[s] && (SL.type === "arp" || bar % 2 === 1)) {
+        if (SL.type === "arp") { const tn = SL.tones[bar], i = Math.floor(step / SL.rate) % tn.length; blip(t, music, root + 36 + 12 * SL.oct + tn[i], stepDur() * 1.4, SL.vol, "sawtooth", SL.cut); }
+        else blip(t, music, root + 36 + 12 * SL.oct + SL.bl[s], stepDur() * 1.2, SL.vol, "triangle", SL.cut);
+      }
+    } else if (spec.lead && e >= 4 && lp[s] && (bar % 2 === 1 || genre === "smooth jazz")) lead(t, music, lp[s] + deg, stepDur() * 2.5, genre === "smooth jazz" ? 0.09 : 0.06, true);
   };
   const ctl = {
     start(at) {
@@ -1968,6 +2124,7 @@ function loop(opts = {}) {
     },
     setBpm(b) { const ph = ctl.phase(); L.bpm = clamp(b, 40, 220); L.beatBase = ph; L.tBase = AC.currentTime; },
     getBpm: () => L.bpm,
+    pattern: () => L.pattern(),
     setVolume(v, ramp = 0.05) { out.gain.cancelScheduledValues(AC.currentTime); out.gain.setTargetAtTime(v, AC.currentTime, ramp); },
     setFilter(type, freq) {
       if (!type || type === "none") { filt.type = "allpass"; filt.frequency.value = 20000; return; }
@@ -1984,7 +2141,12 @@ function loop(opts = {}) {
   return ctl;
 }
 audio.loop = loop;
-audio.recordLoop = (r, o = {}) => loop(Object.assign({ genre: r.genre, bpm: r.bpm, seed: hashStr(r.id || "x"), energy: r.energy || 3 }, o));
+/* recordLoop: the loop in the style of a catalog record. A record with an entry in RP.data.recordStyles also gets its
+   style profile (key, mode, swing, kit, bass, chords, lead); { noStyle: true } turns that off. bpm always comes from the catalog. */
+audio.recordLoop = (r, o = {}) => {
+  const styles = RP.data && RP.data.recordStyles, st = !o.noStyle && styles && r.id && styles[r.id];
+  return loop(Object.assign({ genre: r.genre, bpm: r.bpm, seed: hashStr(r.id || "x"), energy: r.energy || 3 }, st ? { style: st } : {}, o));
+};
 
 audio.mixer = function () {
   const c = ctx();
@@ -7763,6 +7925,55 @@ RP.data.lore = {
 })();
 
 } catch (e) { console.error("load error in src/data/lore.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/lore.js: " + e); }
+/* ---- src/data/record_styles.js ---- */
+try {
+/* re:parteé — style profiles for catalog records (RP.data.recordStyles, keyed by record id).
+   audio.recordLoop(record) applies a profile when one exists; the notes are still generated by the seeded sequencer,
+   inside the key and mode below. A profile carries only things that are nobody's property: key, mode, swing, the
+   drum-pattern family and kit character, the TYPE of bass, the chord instrument and how it is played, the kind of
+   lead, brightness and density. It never carries a melody, bassline, riff, hook, lyric or sample, and never a bpm
+   (the catalog's bpm is the only tempo). keyVerified: true = the key was measured from the record's public 30-second
+   preview (chromagram vs Krumhansl-Schmuckler profiles, clear margin over the runner-up); false = best knowledge.
+   Fields: key, mode, swing, prog (scale degrees, 0 = tonic), kit {family, ...}, bass {type, register, busy, slide, res},
+   chords {inst, rhythm, ext, octave}, lead {type, density, rate}, brightness, density. */
+(function () {
+"use strict";
+window.RP.data = window.RP.data || {};
+window.RP.data.recordStyles = {
+  mood_ii_swing_closer: {
+    key: "D", mode: "minor", keyVerified: false, swing: 0.12, prog: [0, 6, 5, 6],
+    note: "New York garage-house: four-on-the-floor with a shuffled hat, claps on 2 and 4, a deep rolling sub bass and soft piano stabs on the off-beats.",
+    kit: { family: "nycGarage" }, bass: { type: "sub", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 0.85, density: 0.55
+  },
+  hardrive_deep_inside: {
+    key: "E", mode: "minor", keyVerified: true, swing: 0.06, prog: [0, 5, 6, 5],
+    note: "Early-90s deep house: a 909-style four-on-the-floor with an off-beat open hat, a warm round sub bass and organ stabs.",
+    kit: { family: "deepHouse" }, bass: { type: "sub", busy: 0.45, register: 0 }, chords: { inst: "organ", rhythm: "stabs", ext: 7 }, lead: { type: "none" }, brightness: 0.8, density: 0.5
+  },
+  phuture_acid_tracks: {
+    key: "D", mode: "minor", keyVerified: false, swing: 0, prog: [0, 0, 0, 0],
+    note: "Chicago acid: a raw drum-machine groove under a resonant, sliding 16th-note synth bass; no chords, no lead.",
+    kit: { family: "tr909raw" }, bass: { type: "acid", busy: 0.85, slide: 0.35, res: 18 }, chords: { inst: "none" }, lead: { type: "none" }, brightness: 1.1, density: 0.85
+  },
+  donna_summer_i_feel_love: {
+    key: "C", mode: "minor", keyVerified: true, swing: 0, prog: [0, 0, 0, 6],
+    note: "Electronic disco: a dry machine kick and snare, an unbroken 16th-note sequencer bass, sustained strings and a sparse synth arpeggio.",
+    kit: { family: "discoMachine" }, bass: { type: "seq16", register: 0 }, chords: { inst: "strings", rhythm: "sustained", ext: 7 }, lead: { type: "arp", rate: 8, density: 0.6 }, brightness: 1.15, density: 0.7
+  },
+  inner_city_good_life: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.03, prog: [0, 5, 2, 6],
+    note: "Piano house: a straight 4/4 kit with off-beat hats, a bouncing synth bass, bright piano stabs and the odd synth bleep.",
+    kit: { family: "pianoHouse" }, bass: { type: "pluck", busy: 0.6 }, chords: { inst: "piano", rhythm: "stabs", ext: 7 }, lead: { type: "bleeps", density: 0.3 }, brightness: 1.05, density: 0.6
+  },
+  cece_peniston_finally: {
+    key: "D", mode: "major", keyVerified: true, swing: 0.04, prog: [0, 4, 5, 3],
+    note: "Early-90s diva house: a 909 four-on-the-floor with off-beat open hat, an octave-bouncing synth bass and piano stabs on the off-beats.",
+    kit: { family: "house909" }, bass: { type: "octave", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 1.1, density: 0.6
+  }
+};
+})();
+
+} catch (e) { console.error("load error in src/data/record_styles.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/record_styles.js: " + e); }
 /* ---- src/data/records_house.js ---- */
 try {
 /* Verified record catalog: house, garage, disco, acid. Sources in docs/research/records_house.md */
@@ -25010,6 +25221,9 @@ function credits(p) {
   el("h3", { text: "REAL RECORDS, REAL PEOPLE" }, p);
   el("p", { text: "Records, labels, artists, DJs, gear and venues named in the game are real and referenced as homage. Release details were checked against Discogs and Wikipedia where possible; BPMs are approximate and in-game prices are game values, not market prices." }, p);
   el("p", { text: "Appearances and dialogue by real DJs are fictional and respectful cameos. They do not imply endorsement or involvement. Every fictional character (promoters, neighbors, bosses, rivals) is invented." }, p);
+  el("p", { text: "The records, labels and artists named here are real, and are named as homage." }, p);
+  el("p", { text: "All music is synthesized: there are no recordings, samples, melodies or lyrics from the originals. A record's loop borrows only its tempo, key and feel." }, p);
+  el("a", { href: "https://repartee-umber.vercel.app/takedown", text: "Rights holder? Request a removal", target: "_blank", rel: "noopener" }, el("p", {}, p));
   const n = (RP.data.records || []).length;
   el("p", { text: n + " real records in the catalog." }, p);
 }

@@ -214,6 +214,9 @@ function credits(p) {
   el("h3", { text: "REAL RECORDS, REAL PEOPLE" }, p);
   el("p", { text: "Records, labels, artists, DJs, gear and venues named in the game are real and referenced as homage. Release details were checked against Discogs and Wikipedia where possible; BPMs are approximate and in-game prices are game values, not market prices." }, p);
   el("p", { text: "Appearances and dialogue by real DJs are fictional and respectful cameos. They do not imply endorsement or involvement. Every fictional character (promoters, neighbors, bosses, rivals) is invented." }, p);
+  el("p", { text: "The records, labels and artists named here are real, and are named as homage." }, p);
+  el("p", { text: "All music is synthesized: there are no recordings, samples, melodies or lyrics from the originals. A record's loop borrows only its tempo, key and feel." }, p);
+  el("a", { href: "https://repartee-umber.vercel.app/takedown", text: "Rights holder? Request a removal", target: "_blank", rel: "noopener" }, el("p", {}, p));
   const n = (RP.data.records || []).length;
   el("p", { text: n + " real records in the catalog." }, p);
 }

@@ -3,6 +3,33 @@
 A hand-written dump of the working context, so a fresh session can pick up where the last one stopped. Newest state
 first. It is a summary, not a transcript. `context.md` keeps the older timestamped entries.
 
+## State on 2026-11-30
+
+**Instagram kit and links page (2026-11-19).** The kit is in `marketing/instagram/`: three 1080x1920 story slides, a
+1080x1350 feed post, and `POSTING.md` with captions, link-sticker text and bio lines. `node marketing/instagram/make.mjs`
+renders it. The owner's Instagram handle is not known and is not on the images. A link-in-bio page is live at
+https://repartee-umber.vercel.app/links (source `src/site/links.html`). `tools/build.mjs` copies everything in `src/site/`
+into `dist/` and fills `{{FONTS}}`, `{{DESC}}`, `{{SITE}}` and `{{ANALYTICS}}` in HTML files. `src/site/og.png` is the
+link-preview image; the hosted game pages carry Open Graph tags.
+**Title screen cleanup (2026-11-29, PR #23, live).** Built from the owner's phone screenshot: the animated background is
+dimmed and desaturated under a dark scrim, menu buttons are solid and 34px tall, "REPLAY A LEVEL" moved into the CHAPTER
+SELECT panel, and the "Five levels. Eight mini-games." line is gone. The secret tap code on the logo (3 on "re:", 2 on
+"parteé", 3 on "re:") is unchanged and still toggles official Apple previews.
+**Tribute and takedown (2026-11-29).** The owner says the project is non-commercial and wants every real record to have a
+recreation, credited as a tribute and not the original. `src/site/takedown.html` (served as /takedown once deployed)
+links to the GitHub issue form `.github/ISSUE_TEMPLATE/takedown.yml`. That form needs GitHub Issues enabled on the
+repository, which only the owner can check. No personal email address is published anywhere.
+**Chiptune engine dropped (2026-11-29).** A 4-voice chiptune engine with three demo pieces was built and dropped the same
+day because the owner did not like the sound. Nothing reached main. Do not rebuild it.
+**Style profiles (in progress, 2026-11-29 to 11-30).** Style profiles drive the existing synth loop engine
+(`src/core/audio.js`, `audio.recordLoop`) so each record's loop resembles the record. Data lives in
+`src/data/record_styles.js`. The first batch is six records: Mood II Swing "Closer", Hardrive "Deep Inside", Phuture
+"Acid Tracks", Donna Summer "I Feel Love", Inner City "Good Life", CeCe Peniston "Finally". This is the default
+behaviour, not behind the secret code. The rest of the catalog waits for the owner's verdict on the six. A separate task
+measures tempo and key for the whole catalog from Apple's 30-second previews into `docs/research/record_measurements.json`.
+**Waiting on the owner.** Listen to the six loops and give a verdict. Confirm the secret previews play on the phone (send
+the text of any "STREAM:" toast). Check that GitHub Issues is enabled. Post the Instagram kit.
+
 ## State on 2026-11-18
 
 **Since 2026-11-11.** Title screen: three centred lines under the logo ("A PIXELART DJ ADVENTURE GAME by Carlos
@@ -122,6 +149,12 @@ it; recreate if needed.
 - Analytics: Vercel Web Analytics on hosted pages only (written out in `tools/build.mjs`, no npm package).
 - Reused names: keep the first or most developed character; rename the others (list in `docs/STORY.md`, "Names in use").
 - Prices stay in dollars everywhere (including Berlin).
+- Non-commercial tributes (2026-11-29): every real record gets a recreation, credited as a tribute and not the original,
+  with a removal-request form. The assistant does not reproduce real compositions note for note (melodies, basslines,
+  hooks), not even behind the secret tap code; style-level resemblance only (tempo, key, mode, swing, drum pattern
+  family, type of bass, chord instrument, brightness, density), never the actual tune, lyrics or samples.
+- Work runs through subagents (2026-11-30): the assistant coordinates, and sonnet or haiku subagents do the work, at most
+  three at a time. Subagents that edit the repo at once each get their own git worktree.
 - Commit footers name the model the session runs on and the session URL; PR bodies end with the Claude Code line and
   the session URL. Ask before opening PRs unless the owner asked; the owner usually says "PR, merge and deploy".
 
