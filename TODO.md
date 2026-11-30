@@ -29,6 +29,14 @@
 - [x] **Blind playtests of Levels 1 and 2 on the current build, and their fixes (2026-11-18).** Phase 3 of the game
       analysis is complete. See `docs/PLAYTEST_LOG.md`.
 
+- [x] **Instagram kit, link-in-bio page and title cleanup (2026-11-19 to 2026-11-29).** Kit in `marketing/instagram/`;
+      `/links` is live; the title screen cleanup is live as PR #23.
+- [ ] **Style profiles for the rest of the catalog.** Waits on the owner's verdict on the first six records (see
+      `memory.md`, 2026-11-30).
+- [ ] **Owner checks.** Listen to the six style-profile loops and give a verdict; confirm the secret previews play on the
+      phone (send the text of any "STREAM:" toast); check that GitHub Issues is enabled for the takedown form; post the
+      Instagram kit.
+
 ## Later
 
 - [x] **Secret streaming patch.** Built 2026-11-03 (`src/core/stream.js`): tapping the title logo (3 on "re:", 2 on

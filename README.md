@@ -41,6 +41,8 @@ level page starts you with a sensible setup (records, cash, gear for that point 
 eight mini-games, and ends with a link to the next level if you've unlocked it. The full game carries
 your crate, cash and fans from level to level.
 
+Link page for social profiles: https://repartee-umber.vercel.app/links
+
 **Offline:** open `dist/index.html` (full game) or `dist/level1.html` … `dist/level5.html` in a browser.
 Each is a single self-contained file that works from `file://` or hosted anywhere. On a phone, landscape
 gives the full screen; portrait puts the controls under the scene.
@@ -83,6 +85,8 @@ Stuck? [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) (also as [a PDF](docs/WALKTH
 Docs for contributors: [`docs/ENGINE_API.md`](docs/ENGINE_API.md), [`docs/STORY.md`](docs/STORY.md),
 [`docs/STYLE.md`](docs/STYLE.md), [`docs/MINIGAMES.md`](docs/MINIGAMES.md), [`docs/PAINTKIT.md`](docs/PAINTKIT.md),
 research notes in [`docs/research/`](docs/research/).
+
+A removal-request page is served at `/takedown` (once deployed); it links to the GitHub issue form for requests.
 
 ## A note on real people and places
 
