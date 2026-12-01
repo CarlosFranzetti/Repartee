@@ -3,7 +3,7 @@
    depth-sorted actors with VGA shading, banded light maps, particle effects, dialog
    with choices, phone menu (messages, subway map, record crate, gear), mini-game host,
    acts with title cards, autosave. Content (acts, rooms, items, mini-games) registers
-   through the API documented in docs/ENGINE_API.md. */
+   through the API documented in docs/GUIDE.md#engine-api. */
 (function () {
 "use strict";
 const RP = window.RP;

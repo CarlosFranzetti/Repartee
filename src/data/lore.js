@@ -1,4 +1,4 @@
-/* Verified lore catalog (DJs, labels, venues, stores, events). Sources in docs/research/gear_and_lore.md
+/* Verified lore catalog (DJs, labels, venues, stores, events). Sources in docs/research/SOURCES.md
  *
  * Conventions:
  *  - Every entry has "verified": true only when the claims it states (living/deceased status,

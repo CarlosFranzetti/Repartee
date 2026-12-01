@@ -82,9 +82,9 @@ There is a hidden extra on the title screen that plays official previews of the 
 
 Stuck? [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) (also as [a PDF](docs/WALKTHROUGH.pdf)) gives away every puzzle.
 
-Docs for contributors: [`docs/ENGINE_API.md`](docs/ENGINE_API.md), [`docs/STORY.md`](docs/STORY.md),
-[`docs/STYLE.md`](docs/STYLE.md), [`docs/MINIGAMES.md`](docs/MINIGAMES.md), [`docs/PAINTKIT.md`](docs/PAINTKIT.md),
-research notes in [`docs/research/`](docs/research/).
+Docs for contributors: [`docs/GUIDE.md`](docs/GUIDE.md) (engine API, paint kit, art and writing style, mini-games, story bible, game analysis),
+[`docs/LATEST.md`](docs/LATEST.md) (current status, open work, how to test, history) and research notes in
+[`docs/research/`](docs/research/).
 
 A removal-request page is served at `/takedown` (once deployed); it links to the GitHub issue form for requests.
 
@@ -94,3 +94,18 @@ Records, labels, artists, DJs, gear and historic venues are real and referenced 
 are approximate and in-game prices are game values, not market prices. Appearances and dialogue
 by real DJs are brief, fictional cameos and imply no endorsement. Every other character, club,
 store and company in the story is fictional.
+
+## Repo map
+
+- `src/`: the game source (`core/` engine, audio and paint kit; `data/` records, gear, lore, style profiles; `acts/` the five levels; `minigames/`; `site/` hosted extra pages).
+- `tools/`: build script (`build.mjs`), playtest, walkthrough and measurement tools.
+- `tests/`: headless test scripts (see How to test in `docs/LATEST.md`).
+- `dist/`: built single-file pages, served by Vercel.
+- `marketing/instagram/`: the Instagram kit and its posting notes (`POSTING.md`).
+- `.github/`: the takedown issue form.
+- `docs/GUIDE.md`: main reference on how the game is built and designed.
+- `docs/LATEST.md`: current state, open work, decisions, how to test and history.
+- `docs/WALKTHROUGH.md` and `docs/WALKTHROUGH.pdf`: the full spoiler walkthrough.
+- `docs/research/SOURCES.md`: how the records, gear and lore data were checked.
+- `docs/research/MEASUREMENTS.md` (with `record_measurements.json`): measured tempo and key per record.
+- `docs/screenshots/`: images used by this README.
