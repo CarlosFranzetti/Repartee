@@ -4,7 +4,7 @@
    Rules of the house: integer fillRects only, light from the upper left, hue-shifted ramps,
    gradients in clean in-between colour steps (no dot dithering), deterministic (opts.seed), lit "daytime-neutral" colors,
    emissive helpers RETURN [[x,y,w,h],...] so the engine can keep those pixels bright at night.
-   Full reference: docs/PAINTKIT.md
+   Full reference: docs/GUIDE.md#paint-kit
    ===================================================================================== */
 (function () {
 "use strict";

@@ -1,4 +1,4 @@
-/* Verified gear catalog. Sources in docs/research/gear_and_lore.md
+/* Verified gear catalog. Sources in docs/research/SOURCES.md
  *
  * Rules used when writing this file:
  *  - "year" is only set when a retrieved source supports it; otherwise null.

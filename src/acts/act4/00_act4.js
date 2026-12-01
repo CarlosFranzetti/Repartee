@@ -1,6 +1,6 @@
 /* Act 4 — TOURING DJ. Act definition, cast, items, voices, locations and shared helpers.
 
-   Story (docs/STORY.md, level 4): an email from a booking agent in Berlin. Make a record with Lou,
+   Story (docs/GUIDE.md#story-bible, level 4): an email from a booking agent in Berlin. Make a record with Lou,
    release it on your own label (Pipe Hole Records), let it spread, negotiate a booking, lose your
    record bag at JFK, find it again, fly, miss the airport train, talk your way past a Berlin door,
    play Halle Neun, get your hotel room back from Axl Vanta, and receive a festival offer.

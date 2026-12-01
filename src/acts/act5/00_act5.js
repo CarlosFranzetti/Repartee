@@ -282,6 +282,7 @@ RP.defineAct({
     S.unlocked = ["a5_loc_studio", "a5_loc_boutique"];
   },
   wardrobe: A5.outfits.coat.patch,
+  look: S => { const o = A5.outfits[S.f && S.f.a5_outfit]; return o ? o.patch : null; },   // the outfit picked at the rail comes back on load
   async intro(S) {
     const k = RP.actor("kid"); k.face = "front";
     S.f.a5_advance = 4000;

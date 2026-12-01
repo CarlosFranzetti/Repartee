@@ -33,7 +33,7 @@ from Bushwick to a headline slot at the Harbor Lights festival.
   Load game (three slots). The map appears when you are free to travel. The game also saves as you go.
 - **PAUSE** (or the Pause key, or Shift+P) freezes the game and the sound; it also pauses when you switch tabs.
   **SND** (or **M**) turns the sound off and on.
-- **Mini-games** explain themselves on screen, and the title screen's Mini-Game Arcade replays them. Failing one never
+- **Mini-games** explain themselves on screen, and the title screen's EXTRAS, then MINI-GAMES, replays them. Failing one never
   ruins the story: you can retry, and after enough misses the game moves you on.
 
 ## 3. Tips With No Spoilers
@@ -647,5 +647,5 @@ There is a hidden extra. On the title screen, click the logo: three times on "re
 times on "re:". The screen flashes and the streaming patch turns on: the jukebox, and the records that play during the
 story, play the actual record (an official 30-second preview, looping) instead of the built-in loop. It needs an
 internet connection; when a record cannot be found or your browser refuses the preview, the loop plays as before and a
-short message says why. A switch for it appears under HOW TO PLAY once it is unlocked. The mini-games keep their
+short message says why. A switch for it appears under OPTIONS, then HOW TO PLAY, once it is unlocked. The mini-games keep their
 built-in loops either way, so beat.Match plays the same.

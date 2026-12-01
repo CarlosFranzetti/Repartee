@@ -82,7 +82,7 @@ async function openPage(browser, vp, { init = true } = {}) {
   page.on("requestfailed", r => { if (!/itunes/.test(r.url())) errs.push("requestfailed: " + r.url().slice(0, 100)); });
   if (init) await page.addInitScript(INIT);
   await page.goto("file://" + pageFile);
-  await page.waitForSelector("#title .menu button", { timeout: 15000 });
+  await page.waitForSelector("#title .menu .mi", { timeout: 15000 });
   await wait(500);
   return { ctx, page, errs, vp, touch: !!vp.mobile };
 }
@@ -92,7 +92,11 @@ const press = async (S, selOrLoc) => {
   await loc.scrollIntoViewIfNeeded().catch(() => {});
   if (S.touch) await loc.tap({ timeout: 5000 }); else await loc.click({ timeout: 5000 });
 };
-const btn = (S, text) => S.page.locator("#title .menu button", { hasText: text }).first();
+const btn = (S, text) => S.page.locator("#title .menu .mi", { hasText: text }).first();
+// the title is a list of text items: EXTRAS and OPTIONS open sub-lists, panels have a BACK item. openP opens a panel from the main list, closeP backs out to it
+const toMain = async S => { for (let i = 0; i < 3; i++) { if (await S.page.locator("#title .menu .mi:visible", { hasText: /NEW GAME|PLAY LEVEL/ }).count()) return; const b = S.page.locator("#title .mi.back:visible").first(); if (!(await b.count())) return; await press(S, b); await wait(150); } };
+const openP = async (S, sub, label) => { await toMain(S); await press(S, btn(S, sub)); await wait(150); await press(S, btn(S, label)); };
+const closeP = toMain;
 const shot = async (S, name) => { const f = path.join(OUT, `${S.vp.name}-${name}.png`); await S.page.screenshot({ path: f }); return f; };
 
 const rectsJs = `(sels) => sels.map(s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
@@ -118,12 +122,12 @@ async function titleChecks(S) {
   const d = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, title: (() => { const t = document.getElementById("title"); return t ? { sh: t.scrollHeight, ch: t.clientHeight, sw: t.scrollWidth, cw: t.clientWidth } : null; })() }));
   if (d.sw > d.iw) add("bug", vp.name, "title: horizontal scroll", `scrollWidth ${d.sw} > innerWidth ${d.iw}`);
   if (d.title && d.title.sw > d.title.cw + 1) add("bug", vp.name, "title overlay wider than viewport", d.title);
-  const rs = await rects(S, ["#title .logo", "#title .tag", "#title .tagline", "#title .menu button", "#title .small"]);
+  const rs = await rects(S, ["#title .logo", "#title .tag", "#title .tagline", "#title .menu .mi", "#title .small"]);
   const out = rs.filter(r => r.vis && !inView(r, innerW, innerH, true));
   if (out.length) add("bug", vp.name, "title: element outside viewport horizontally", out.map(r => `${r.sel} "${r.text}" x=${r.x} r=${r.r}`).join("; "));
   const lowest = Math.max(...rs.filter(r => r.vis).map(r => r.b));
   if (d.title && d.title.sh > d.title.ch + 1) add("info", vp.name, "title needs vertical scroll", `title scrollHeight ${d.title.sh} > clientHeight ${d.title.ch} (overlay is overflow:auto); lowest element bottom ${lowest} of ${innerH}`);
-  const btns = rs.filter(r => r.sel === "#title .menu button");
+  const btns = rs.filter(r => r.sel === "#title .menu .mi");
   const mh = btns.map(b => `${b.text}:${b.h}`);
   if (S.touch) { const small = btns.filter(b => b.h < 32); if (small.length) add("bug", vp.name, "title buttons under 32px tall on touch", small.map(b => `${b.text}=${b.h}px`).join(", ")); }
   add("info", vp.name, "title button heights (css px)", mh.join(" "));
@@ -134,8 +138,8 @@ async function titleChecks(S) {
 async function panelChecks(S) {
   const { page, vp } = S;
   // HOW TO PLAY / CREDITS: open, measure, screenshot, close (click again)
-  for (const [label, key] of [["HOW TO PLAY", "howto"], ["CREDITS", "credits"]]) {
-    await press(S, btn(S, label)); await wait(250);
+  for (const [sub, label, key] of [["OPTIONS", "HOW TO PLAY", "howto"], ["EXTRAS", "CREDITS", "credits"]]) {
+    await openP(S, sub, label); await wait(250);
     const hid = await page.evaluate(() => { const p = document.querySelector("#title .panelbox"); return p ? p.hidden : null; });
     if (hid !== false) add("bug", vp.name, `${label} did not open`, `panelbox.hidden=${hid}`);
     const f = await shot(S, "title-" + key);
@@ -145,14 +149,14 @@ async function panelChecks(S) {
     if (pr && pr.r > vp.w + 0.5) add("bug", vp.name, `${label}: panel wider than viewport`, `r=${pr.r}`, f);
     const ov = await overflowing(S, "#title .panelbox");
     if (ov.length) add("glitch", vp.name, `${label}: text overflow`, ov, f);
-    await press(S, btn(S, label)); await wait(200);
+    await closeP(S); await wait(200);
     const hid2 = await page.evaluate(() => document.querySelector("#title .panelbox").hidden);
-    if (!hid2) add("bug", vp.name, `${label} did not close on second press`, "panelbox still visible");
+    if (!hid2) add("bug", vp.name, `${label} did not close with BACK`, "panelbox still visible");
   }
 }
 async function jukeboxChecks(S) {
   const { page, vp } = S;
-  await press(S, btn(S, "JUKEBOX")); await wait(300);
+  await openP(S, "EXTRAS", "JUKEBOX"); await wait(300);
   let f = await shot(S, "title-jukebox");
   const rows = await page.locator(".rb-row").count();
   if (!rows) add("bug", vp.name, "jukebox: no records", "0 .rb-row");
@@ -172,13 +176,13 @@ async function jukeboxChecks(S) {
   await press(S, ".rb-row.on"); await wait(300);
   const off = await page.evaluate(() => ({ on: !!document.querySelector(".rb-row.on"), loops: window.__qa.loopsLive.size }));
   if (off.on || off.loops) add("bug", vp.name, "jukebox: record did not stop", JSON.stringify(off));
-  await press(S, btn(S, "JUKEBOX")); await wait(200);
+  await closeP(S); await wait(200);
 }
 
 // -------------------------------------------------------------------------- 2. in-game UI
 async function startLevel1(S) {
   const { page } = S;
-  await press(S, ".split .new"); await wait(250);
+  await press(S, btn(S, "NEW GAME")); await wait(250);
   const inp = page.locator("#title input[type=text]");
   await inp.waitFor({ timeout: 3000 });
   await inp.fill("QA DJ");
@@ -386,7 +390,7 @@ async function audioSection(browser) {
   const vp = VPS[0]; const S = await openPage(browser, vp); const { page } = S;
   try {
     await page.evaluate(WRAP_LOOPS);
-    await press(S, btn(S, "HOW TO PLAY")); await wait(600);
+    await openP(S, "OPTIONS", "HOW TO PLAY"); await wait(600);
     const st0 = await page.evaluate(() => { const c = RP.audio.ctx(); return { state: c && c.state, sr: c && c.sampleRate, base: c && c.baseLatency, theme: RP.audio.titleTheme.running }; });
     if (st0.state !== "running") add("bug", "desktop", "AudioContext not running after first click", JSON.stringify(st0)); else add("info", "desktop", "AudioContext after first click", JSON.stringify(st0));
     if (!st0.theme) add("glitch", "desktop", "title theme not running after first click", JSON.stringify(st0));
@@ -408,7 +412,8 @@ async function audioSection(browser) {
     });
     add(hv.threw || !hv.res[2] || hv.res[2][1] !== "running" ? "bug" : "info", "desktop", "visibilitychange hide/suspend/show", JSON.stringify(hv));
     // mute toggle: spy on master gain scheduling
-    await page.locator("#title .split .new").click();
+    await toMain(S);   // the mute step above leaves the OPTIONS list open
+    await page.locator("#title .menu .mi", { hasText: "NEW GAME" }).click();
     await page.locator("#title input[type=text]").fill("QA"); await press(S, "#title .namebox .btn");
     await page.waitForSelector(".overlay.card .btn"); await wait(600); await press(S, ".overlay.card .btn");
     for (let i = 0; i < 80; i++) { if (!(await page.evaluate(() => RP.test.isBusy())) && i > 3) break; await page.keyboard.press("Space"); await wait(120); }
@@ -431,10 +436,10 @@ async function audioSection(browser) {
       add("info", "desktop", "audio baseline on title", JSON.stringify(base));
       const hist = [];
       for (let i = 0; i < 5; i++) {
-        await press(S, btn(S, "JUKEBOX")); await wait(500);
+        await openP(S, "EXTRAS", "JUKEBOX"); await wait(500);
         await press(S, ".rb-row >> nth=" + i); await wait(700);
         const mid = await page.evaluate(() => ({ theme: RP.audio.titleTheme.running, loops: window.__qa.loopsLive.size, made: window.__qa.loopsMade, iv: window.__qa.iv.size, osc: window.__qa.osc.size }));
-        await press(S, btn(S, "JUKEBOX")); // closes the panel while the record may still be playing
+        await closeP(S); // closes the panel while the record may still be playing
         await wait(300);
         const still = await page.evaluate(() => ({ loops: window.__qa.loopsLive.size, theme: RP.audio.titleTheme.running, previewRow: !!document.querySelector(".rb-row.on") }));
         await wait(2600);
@@ -447,8 +452,8 @@ async function audioSection(browser) {
       if (hist.some(h => h.justAfterClose.loops > 0)) add("glitch", "desktop", "record keeps playing after the jukebox panel is closed", JSON.stringify(hist.map(h => h.justAfterClose)));
       if (hist.some(h => h.after3s.loops > 0)) add("bug", "desktop", "record loop still live 3 s after closing the jukebox (and the title theme starts on top of it)", JSON.stringify(hist.map(h => h.after3s)));
       if (last.after3s.loops > hist[0].after3s.loops || last.after3s.iv > hist[0].after3s.iv) add("bug", "desktop", "live loops/intervals grow over jukebox cycles", JSON.stringify(hist.map(h => [h.after3s.loops, h.after3s.iv, h.after3s.osc])));
-      await press(S, btn(S, "JUKEBOX")); await wait(300);
-      await press(S, btn(S, "JUKEBOX"));
+      await openP(S, "EXTRAS", "JUKEBOX"); await wait(300);
+      await closeP(S);
       let ret = null; for (let i = 0; i < 60; i++) { await wait(100); if (await page.evaluate(() => RP.audio.titleTheme.running)) { ret = i * 100 + 100; break; } }
       add(ret && ret >= 1800 && ret <= 2500 ? "info" : "glitch", "desktop", "title theme return delay after jukebox close", `${ret} ms (expected ~2000)`);
     }
@@ -594,15 +599,15 @@ async function streamSection(browser) {
     else if (!ti.toastText) add("glitch", "desktop", "no toast element after tap code", JSON.stringify(ti), f1);
     else add("info", "desktop", "tap-code toast", JSON.stringify(ti));
     // toggle under HOW TO PLAY
-    await press(S, btn(S, "HOW TO PLAY")); await wait(250);
+    await openP(S, "OPTIONS", "HOW TO PLAY"); await wait(250);
     const tg = await page.evaluate(() => { const b = document.querySelector("#title .panelbox .btn"); return b ? b.textContent : null; });
     const f2 = await shot(S, "stream-howto-toggle");
     if (tg !== "ON") add("bug", "desktop", "streaming toggle missing/not ON under HOW TO PLAY after code", `button text=${tg}`, f2);
-    await press(S, btn(S, "HOW TO PLAY")); await wait(200);
+    await closeP(S); await wait(200);
     // jukebox with mocked iTunes
     await page.evaluate(WRAP_LOOPS);
     curRec = await recOf(0); mode = "ok";
-    await press(S, btn(S, "JUKEBOX")); await wait(300);
+    await openP(S, "EXTRAS", "JUKEBOX"); await wait(300);
     await press(S, ".rb-row >> nth=0");
     await page.waitForFunction(() => /NOW PLAYING/.test((document.querySelector("#toast") || {}).textContent || ""), null, { timeout: 5000 }).catch(() => {});
     await wait(600);

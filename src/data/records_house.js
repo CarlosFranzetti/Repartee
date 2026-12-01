@@ -1,4 +1,4 @@
-/* Verified record catalog: house, garage, disco, acid. Sources in docs/research/records_house.md */
+/* Verified record catalog: house, garage, disco, acid. Sources in docs/research/SOURCES.md */
 (function () {
 const RP = window.RP = window.RP || {}; RP.data = RP.data || {};
 RP.data.records = (RP.data.records || []).concat([
