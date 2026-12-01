@@ -99,7 +99,7 @@ store and company in the story is fictional.
 
 - `src/`: the game source (`core/` engine, audio and paint kit; `data/` records, gear, lore, style profiles; `acts/` the five levels; `minigames/`; `site/` hosted extra pages).
 - `tools/`: build script (`build.mjs`), playtest, walkthrough and measurement tools.
-- `tests/`: headless test scripts (see How to test in `docs/LATEST.md`).
+- `tests/`: headless test scripts (see How to test in `docs/LATEST.md`). `node tests/all.mjs` builds to a scratch file and runs every check, printing a pass/fail table.
 - `dist/`: built single-file pages, served by Vercel.
 - `marketing/instagram/`: the Instagram kit and its posting notes (`POSTING.md`).
 - `.github/`: the takedown issue form.

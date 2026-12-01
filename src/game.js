@@ -16,7 +16,7 @@ const DEMO = SITE && SITE.level ? SITE : null;
 const link = (href, text, parent, cls) => { const a = el("a", { cls, href, text }, parent); if (SITE && SITE.newTab) { a.target = "_blank"; a.rel = "noopener"; } return a; };
 /* progress: finishing level n stores n + 1 in reparte.unlocked (engine completeAct). Chapter Select and the level
    pages only replay levels you've finished; Level 1's page is always open, since it is the start of the game */
-const finishedLevels = () => (store.get("reparte.unlocked") || []).map(n => n - 1).filter(n => n >= 1);
+const finishedLevels = () => (Array.isArray(store.get("reparte.unlocked")) ? store.get("reparte.unlocked") : []).map(n => n - 1).filter(n => n >= 1);
 const isFinished = n => finishedLevels().includes(n);
 const pageOpen = n => n === 1 || !!(SITE && SITE.artifact) || isFinished(n); // claude.ai artifacts can't see progress made elsewhere, so they never lock
 /* "LEVELS 1 2 3 4 5 · FULL GAME" under the title menu (the current level and locked levels are not links) */
@@ -241,12 +241,12 @@ function credits(p) {
   el("p", { text: "A game by Carlos Franzetti." }, p);
   el("a", { href: REPO_URL, text: "github.com/CarlosFranzetti/Repartee", target: "_blank", rel: "noopener" }, el("p", {}, p));
   el("p", { text: "Inspired by Maniac Mansion, Zak McKracken and the Alien Mindbenders, and The Secret of Monkey Island." }, p);
-  el("p", { text: "All graphics are drawn in code and all music is synthesized live in your browser. No samples, no recordings." }, p);
+  el("p", { text: "All graphics are drawn in code and all music is synthesized live in your browser. No samples, no recordings. The one exception is an optional hidden mode that plays Apple's official 30-second previews, streamed from Apple." }, p);
   el("h3", { text: "REAL RECORDS, REAL PEOPLE" }, p);
   el("p", { text: "Records, labels, artists, DJs, gear and venues named in the game are real and referenced as homage. Release details were checked against Discogs and Wikipedia where possible; BPMs are approximate and in-game prices are game values, not market prices." }, p);
   el("p", { text: "Appearances and dialogue by real DJs are fictional and respectful cameos. They do not imply endorsement or involvement. Every fictional character (promoters, neighbors, bosses, rivals) is invented." }, p);
   el("p", { text: "The records, labels and artists named here are real, and are named as homage." }, p);
-  el("p", { text: "All music is synthesized: there are no recordings, samples, melodies or lyrics from the originals. A record's loop borrows only its tempo, key and feel." }, p);
+  el("p", { text: "All music is synthesized: there are no recordings, samples, melodies or lyrics from the originals. A record's loop borrows only its tempo, key and feel. (An optional hidden mode plays Apple's official 30-second previews, streamed from Apple.)" }, p);
   el("a", { href: "https://repartee-umber.vercel.app/takedown", text: "Rights holder? Request a removal", target: "_blank", rel: "noopener" }, el("p", {}, p));
   const n = (RP.data.records || []).length;
   el("p", { text: n + " real records in the catalog." }, p);

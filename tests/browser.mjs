@@ -412,6 +412,7 @@ async function audioSection(browser) {
     });
     add(hv.threw || !hv.res[2] || hv.res[2][1] !== "running" ? "bug" : "info", "desktop", "visibilitychange hide/suspend/show", JSON.stringify(hv));
     // mute toggle: spy on master gain scheduling
+    await toMain(S);   // the mute step above leaves the OPTIONS list open
     await page.locator("#title .menu .mi", { hasText: "NEW GAME" }).click();
     await page.locator("#title input[type=text]").fill("QA"); await press(S, "#title .namebox .btn");
     await page.waitForSelector(".overlay.card .btn"); await wait(600); await press(S, ".overlay.card .btn");

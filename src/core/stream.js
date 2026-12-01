@@ -3,9 +3,7 @@
    plays play the actual record instead of the synthesized loop. Audio only, no video.
 
    Today it plays official 30-second previews from Apple's public iTunes Search API, straight from the browser: no
-   server, no key, licensed previews. The catalog can also carry a YouTube video id per record (src/data/stream_ids.js,
-   filled in by tools/stream-ids.mjs); a full-length path (an embedded player, or a serverless function that resolves
-   audio) can be added on top of that later without touching this file's callers.
+   server, no key, licensed previews. Previews only: full-length streaming is not planned.
 
    Anything that fails falls back to the built-in loop. Mini-games always keep the synthesized loops: beat.Match,
    crowd.Read and go.Digging read phase/BPM/filters off the loop handle, which a stream cannot honour. */
@@ -15,7 +13,7 @@ const RP = window.RP;
 const audio = RP.audio;
 const store = RP.u.store;
 const KEY = "reparte.stream";
-const ST = RP.stream = { on: !!store.get(KEY), unlocked: !!store.get(KEY + ".unlocked"), cache: {}, ids: (RP.data && RP.data.streamIds) || {} };
+const ST = RP.stream = { on: !!store.get(KEY), unlocked: !!store.get(KEY + ".unlocked"), cache: {} };
 ST.setOn = v => { ST.on = !!v; store.set(KEY, ST.on); };
 ST.unlock = () => { ST.unlocked = true; store.set(KEY + ".unlocked", true); ST.setOn(true); };
 
@@ -65,12 +63,14 @@ const score = (rec, r) => {
 };
 ST.log = [];                                        // the last few things the patch did, for debugging in the console
 const note = (...a) => { ST.log.push(a.join(" ")); if (ST.log.length > 40) ST.log.shift(); };
-/* the search runs as a script tag (JSONP, "callback=") first: it needs no CORS, so it works from file:// copies
-   and whenever Apple's CORS header is missing (it is for a null origin); fetch is the fallback */
+/* on http(s) pages the search is a plain fetch (Apple answers https origins with CORS open); the script tag (JSONP,
+   "callback=") is used only on file:// copies, whose null origin gets no CORS header. A script tag runs Apple's reply
+   as code in this page, so it is kept off the web build. */
 let jsonpN = 0;
 const jsonp = (url, ms) => new Promise((res, rej) => {
   const cb = "__rpItunes" + (++jsonpN);
   const sc = document.createElement("script");
+  sc.referrerPolicy = "no-referrer";
   let called = false;
   const done = (ok, v) => { clearTimeout(tm); delete window[cb]; sc.remove(); ok ? res(v) : rej(v); };
   const tm = setTimeout(() => done(false, new Error("timeout")), ms);
@@ -95,23 +95,27 @@ ST.resolve = async rec => {
   for (const q of tries.slice(0, 4)) { out = await lookup(Object.assign({}, rec, q), q.artist || q.title ? [q.artist, q.title].filter(Boolean).join(" - ") : ""); if (out) break; }
   return (ST.cache[rec.id] = out);
 };
+const fetchJson = async url => {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
+  try { const r = await fetch(url, { signal: ac.signal, referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error("search http " + r.status); return await r.json(); }
+  finally { clearTimeout(tm); }
+};
+const search = url => location.protocol === "file:" ? jsonp(url, 8000) : fetchJson(url);
+/* only Apple's own hosts are trusted as a preview source */
+const PREVIEW_OK = /^https:\/\/([\w-]+\.)*(itunes\.apple\.com|mzstatic\.com)\//;
+ST.previewOk = u => PREVIEW_OK.test(String(u || ""));
 async function lookup(rec, as) {
   let out = null, j = null, why = "";
-  try { j = await jsonp(searchUrl(rec), 8000); }
+  try { j = await search(searchUrl(rec)); }
   catch (e0) {
-    note("jsonp failed:", e0.message, "- retrying");   // Apple throttles bursts with an empty reply; one retry after a pause
+    note("search failed:", e0.message, "- retrying");   // Apple throttles bursts with an empty reply; one retry after a pause
     await new Promise(r => setTimeout(r, 1500));
-    try { j = await jsonp(searchUrl(rec), 8000); } catch (e1) {
-    note("jsonp failed again:", e1.message);
-    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
-    try { const r = await fetch(searchUrl(rec), { signal: ac.signal }); if (r.ok) j = await r.json(); else why = "search http " + r.status; }
-    catch (e2) { why = "search failed (" + (e2.message || e2) + ")"; } finally { clearTimeout(tm); }
-    }
+    try { j = await search(searchUrl(rec)); } catch (e1) { note("search failed again:", e1.message); why = "search failed (" + (e1.message || e1) + ")"; }
   }
   if (j) {
-    const best = (j.results || []).filter(x => x.previewUrl).map(x => [score(rec, x), x]).sort((p, q) => q[0] - p[0])[0];
+    const best = (j.results || []).filter(x => ST.previewOk(x.previewUrl)).map(x => [score(rec, x), x]).sort((p, q) => q[0] - p[0])[0];
     if (best && best[0] >= 4) out = { url: best[1].previewUrl, title: best[1].trackName, artist: best[1].artistName, duration: Math.round((best[1].trackTimeMillis || 0) / 1000), preview: true };
-    else why = best && best[0] > -99 ? "no close match (best: " + best[1].artistName + " - " + best[1].trackName + ")" : "no match on iTunes";
+    else why = !best ? "no preview from Apple on iTunes" : best[0] > -99 ? "no close match (best: " + best[1].artistName + " - " + best[1].trackName + ")" : "no match on iTunes";
   }
   note(rec.id, (as ? "(as " + as + ") " : "") + (out ? "-> " + out.artist + " - " + out.title : "-> " + why));
   if (!out) ST.lastWhy = why;

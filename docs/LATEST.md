@@ -19,10 +19,7 @@ As of 2026-12-01.
 - [ ] **Style profiles for the rest of the catalog.** Waits on the owner's verdict on the first six records (see
       the 2026-11-30 state below).
 
-- [ ] **Full-length streaming (later).** `src/data/stream_ids.js` holds a YouTube video id per record (empty until
-      `node tools/stream-ids.mjs` is run from a machine that reaches youtube.com; hand-fix bad matches). On top of it,
-      add either an embedded player (video present, terms to check) or a serverless function on the game's own Vercel
-      project that resolves a video id to audio (the stream repo's yt-dlp-audio, moved in-house). Not started.
+- [x] **Full-length streaming: dropped.** Resolving YouTube audio is not something the project will do (and scraping YouTube breaches its terms). The streaming patch stays previews-only; `stream_ids.js` and `tools/stream-ids.mjs` were deleted.
 
 Owner checks:
 
@@ -60,7 +57,7 @@ owner asked to be conservative with usage: prefer few agents.
 
 ## How to test
 
-**Tests.** `node tests/full.mjs [--page f]` (chapter select per level + Levels 1-5 in one save), `node tests/run.mjs walk
+**Tests.** `node tests/all.mjs` builds to a scratch file and runs every check below in order (smoke, full, the nine walkthroughs, saveload, regress, styles, contrast, perf, csp, browser ui/audio/stream) and prints a pass/fail table; non-zero exit on any failure. Single checks: `node tests/full.mjs [--page f]` (chapter select per level + Levels 1-5 in one save), `node tests/run.mjs walk
 actN --act N --page dist/levelN.html` (also `act2alt`, `act4fail`), `node tests/run.mjs smoke`, `node tests/perf.mjs`,
 `node tests/contrast.mjs [--page f]`. Sweep scripts from the audits lived in the session scratchpad and are gone with
 it; recreate if needed.
@@ -190,8 +187,7 @@ Phase 2 (the plan's list) is done too: see `docs/GUIDE.md` (Game analysis), Prog
 record plays fetch a 30-second official preview from Apple's public iTunes Search API in the browser (no server, no
 key; the owner rejected depending on the discogs-stream Supabase functions, and the game, a static site, cannot
 resolve YouTube audio itself). The matcher prefers originals over remixes; failures fall back to the loop; mini-games
-always get synth loops. For a full-length path later, `src/data/stream_ids.js` + `tools/stream-ids.mjs` give a
-YouTube id per record (run from a machine that reaches YouTube; this sandbox cannot). itunes.apple.com is also blocked
+always get synth loops. itunes.apple.com is also blocked
 from the sandbox, so the live call is unverified here; the owner should play a jukebox record in a browser.
 Tagline is now "One questionable decision at a time."
 

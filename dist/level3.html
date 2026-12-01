@@ -220,12 +220,6 @@ body.p .choice { font-size: 22px; padding: 6px 4px; }
 .tag .by { letter-spacing: .06em; white-space: nowrap; color: var(--amber); }
 .tagline { font-size: clamp(16px, 3vw, 21px); color: var(--amber); text-shadow: 0 2px 0 #000; margin: 0; width: 100%; text-align: center; }
 .tagline span { display: block; text-wrap: balance; }
-/* title menu: the CONTINUE | NEW GAME split on top, then solid buttons in a two-column grid */
-.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; width: min(480px, 100%); }
-.menu > button { font-family: var(--ui); font-size: 21px; letter-spacing: .06em; background: #0e0a1e; border: 2px solid var(--line); box-shadow: 0 0 0 2px #000; color: var(--fg); text-align: center; padding: 0 8px; min-height: 34px; line-height: 1; cursor: pointer; }
-.menu > button:hover, .menu > button:focus-visible { border-color: var(--pink); color: var(--pink); outline: none; }
-.menu > button:last-child:nth-child(even) { grid-column: 1 / -1; }
-.menu .split { grid-column: 1 / -1; }
 .small { font-size: 18px; color: #cfc6f0; text-shadow: 0 2px 0 #000; margin: 0; }
 .panelbox { background: rgba(8, 5, 18, .94); border: 1px solid var(--line); padding: 12px 16px; text-align: left; font-size: 19px; line-height: 1.15; width: min(560px, 100%); box-sizing: border-box; max-height: 60vh; overflow-y: auto; }
 .panelbox p { margin: 0 0 6px; }
@@ -244,19 +238,29 @@ body.p .choice { font-size: 22px; padding: 6px 4px; }
 .levelnav a:hover, .levelnav a:focus-visible { color: var(--pink); }
 .levelnav b { color: var(--pink); padding: 0 4px; }
 
-/* title: CONTINUE | NEW GAME split button (shared by all menu styles) */
-.split { display: grid; grid-template-columns: 1fr 1fr; }
-.menu .split { grid-template-columns: 1.1fr .75fr 1.35fr; }
-.menu .split .load { background: #0a0618; color: var(--pink); border-left: 2px solid var(--pink) !important; }
-.menu .split .load:disabled { color: var(--muted); cursor: default; }
-.menu .split button { font-family: var(--ui); font-size: 22px; letter-spacing: .06em; white-space: nowrap; padding: 0 8px; min-height: 34px; line-height: 1; cursor: pointer; text-align: center; text-shadow: none; border: 0; }
-.menu .split button::before { content: none; }
-.menu .split .cont { background: var(--pink); color: #12061a; }
-.menu .split .new { background: #0a0618; color: var(--pink); }
-.menu .split button:hover:not(:disabled), .menu .split button:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
-.menu .split .cont:disabled { background: #0a0618; color: var(--muted); cursor: default; }
-.split { border: 2px solid var(--pink); box-shadow: 0 0 0 2px #000; }
-.split .new { border-left: 2px solid var(--pink) !important; }
+
+/* title and pause menus: classic adventure-game lists. Plain lines of pixel text on the dark screen, no boxes; the item you point at
+   turns bright and gets a small marker before it. Every item is still a real <button> with a full-width hit area. */
+.menu { display: flex; flex-direction: column; align-items: stretch; width: min(360px, 100%); margin-top: 18px; gap: 0; }
+.mi { display: flex; align-items: center; justify-content: center; gap: .3em; width: 100%; box-sizing: border-box; min-height: 40px; padding: 2px 8px; margin: 0; font-family: var(--ui); font-size: 28px; line-height: 1; letter-spacing: .06em; text-align: center; color: var(--verb); background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: 0 2px 0 #000; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mi::before, .mi::after { content: "\25b8"; width: .8em; flex: none; color: transparent; text-shadow: none; }
+.mi:focus-visible { color: #fff; outline: none; }
+.mi:focus-visible::before { color: var(--amber); }
+@media (hover: hover) {
+  .mi:hover:not([aria-disabled="true"]) { color: #fff; }
+  .mi:hover:not([aria-disabled="true"])::before { color: var(--amber); }
+  .slotrow:hover:not(:disabled) { color: #fff; }
+  .slotrow:hover:not(:disabled) b { color: var(--amber); }
+  .slotrow:hover:not(:disabled) b::before { content: "\25b8 "; color: var(--amber); }
+}
+.mi[aria-disabled="true"] { color: var(--muted); cursor: default; }
+.mi[aria-disabled="true"]:focus-visible { color: #fff; }
+.mi[aria-disabled="true"]:focus-visible::before { color: var(--amber); }
+.mi.back { margin-top: 8px; }
+.panelwrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(560px, 100%); margin-top: 6px; }
+.panelwrap .panelbox { width: 100%; }
+.panelbox.slotbox-t + .mi.back { display: none; }
+.panelbox .erow, .panelbox .namebox { justify-content: center; }
 
 /* RECORD BOX */
 .rb-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 8px; }
@@ -302,24 +306,25 @@ body.p .choice { font-size: 22px; padding: 6px 4px; }
 .arc-spot-facts b { color: var(--tint); font-weight: 400; }
 .arc-count { font-size: 13px; color: var(--muted); letter-spacing: .1em; }
 
-/* pause overlay and save/load slots */
-.overlay.pause { z-index: 40; background: rgba(5, 3, 10, .93); }
-.pausebox, .slotbox { width: min(460px, 100%); }
-.pausebox h2 { text-align: center; letter-spacing: .12em; }
-.pausemenu { display: grid; gap: 8px; }
-.pausemenu .btn { width: 100%; }
-.slotnote { margin: 0; font-size: 17px; color: var(--muted); line-height: 1.15; }
-.slotlist { display: grid; gap: 6px; }
-.slotrow { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: baseline; text-align: left; font-family: var(--ui); background: #120e24; border: 1px solid #241d48; color: var(--fg); padding: 6px 10px; cursor: pointer; border-radius: 2px; min-width: 0; }
-.slotrow b { grid-row: 1 / 3; font-weight: 400; color: var(--pink); font-size: 18px; letter-spacing: .06em; }
-.slotrow span { font-size: 19px; line-height: 1.1; overflow-wrap: anywhere; }
-.slotrow small { grid-column: 2; font-size: 15px; color: var(--muted); }
-.slotrow.empty span { color: var(--muted); }
-.slotrow:hover:not(:disabled), .slotrow:focus-visible { border-color: var(--pink); outline: none; }
-.slotrow:disabled { cursor: default; border-style: dashed; }
-.slotrow:disabled b { color: var(--muted); }
-.panelbox .slotbox-t h2 { font-family: var(--logo); font-weight: 400; font-size: 16px; margin: 0 0 6px; color: #fff; }
-.panelbox .slotbox-t .slotlist { margin: 6px 0 8px; }
+/* pause overlay and save/load slots: the same plain text list, no frame */
+.overlay.pause { z-index: 40; background: rgba(5, 3, 10, .96); }
+.pausebox, .slotbox { width: min(460px, 100%); background: none; border: 0; padding: 0; align-items: stretch; gap: 4px; }
+.pausebox h2, .slotbox h2 { font-family: var(--logo); font-weight: 400; font-size: 22px; letter-spacing: .12em; text-align: center; color: #fff; margin: 0 0 14px; }
+.pausemenu { display: flex; flex-direction: column; }
+.slotnote { margin: 0; text-align: center; font-size: 17px; color: var(--muted); line-height: 1.15; }
+.pausebox .slotnote { margin-top: 12px; }
+.slotlist { display: flex; flex-direction: column; margin: 8px 0 4px; }
+.slotrow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; row-gap: 0; justify-content: center; box-sizing: border-box; width: 100%; min-height: 40px; padding: 4px 10px; font-family: var(--ui); font-size: 22px; line-height: 1.1; text-align: center; color: var(--verb); background: none; border: 0; cursor: pointer; text-shadow: 0 2px 0 #000; }
+.slotrow b, .panelbox .slotrow b { font-weight: 400; letter-spacing: .06em; color: inherit; }
+.slotrow span { overflow-wrap: anywhere; }
+.slotrow small { font-size: 16px; color: var(--muted); }
+.slotrow.empty, .slotrow.empty span, .slotrow.empty b { color: var(--muted); }
+.slotrow:focus-visible { color: #fff; outline: none; }
+.slotrow:focus-visible b { color: var(--amber); }
+.slotrow:focus-visible b::before { content: "\25b8 "; color: var(--amber); }
+.slotrow:disabled { cursor: default; }
+.panelbox .slotbox-t h2, .panelbox.slotbox-t h2 { font-family: var(--logo); font-weight: 400; font-size: 16px; margin: 0 0 6px; color: #fff; text-align: center; }
+.panelbox.slotbox-t .slotlist { margin: 6px 0 4px; }
 
 /* touch screens in landscape (body.t, set by layout()): the frame grows to 640x422 so the sentence-line buttons, the
    verbs and dialogue choices are all >= 32 css px tall once the frame is scaled to the screen */
@@ -332,6 +337,7 @@ body.t .slot canvas { margin-bottom: 0; }
 body.t #panel.choosing { top: auto; bottom: 0; height: auto; min-height: 128px; max-height: 412px; }
 body.t .choice { font-size: 20px; padding: 8px 4px; }
 @media (pointer: coarse) {
+  .mi, .slotrow { min-height: 44px; }
   .rb-chip { min-height: 34px; padding: 4px 10px; font-size: 16px; }
   .rb-row { min-height: 40px; }
 }
@@ -344,12 +350,21 @@ body.t .choice { font-size: 20px; padding: 8px 4px; }
   .logo { font-size: clamp(26px, 6vw, 44px); }
   .tag { font-size: 16px; }
   .tagline { font-size: 15px; }
-  .menu { gap: 5px; margin-top: 2px; }
-  .menu > button { padding: 0 8px; font-size: 19px; min-height: 34px; }
-  .menu .split button { padding: 0 10px; font-size: 21px; min-height: 34px; }
+  .mi { font-size: 24px; min-height: 32px; }
+  .menu { margin-top: 4px; }
+  .mi.back { margin-top: 2px; }
+  .tbox.inpanel .tag, .tbox.inpanel .tagline { display: none; }
+  .panelbox { max-height: 62vh; }
   .small { font-size: 15px; }
   .levelnav { font-size: 16px; padding: 2px 10px; }
 }
+/* the name entry's START is a text line too */
+.namebox .btn, .namebox .btn.primary { background: none; border: 0; color: var(--verb); font-size: 26px; letter-spacing: .06em; padding: 2px 10px; min-height: 36px; }
+.namebox .btn:hover, .namebox .btn:focus-visible { color: #fff; outline: none; }
+.namebox .btn::before { content: "\25b8 "; color: transparent; }
+.namebox .btn:hover::before, .namebox .btn:focus-visible::before { color: var(--amber); }
+
+input, textarea { -webkit-user-select: text; user-select: text; }
 
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -2477,9 +2492,7 @@ try {
    plays play the actual record instead of the synthesized loop. Audio only, no video.
 
    Today it plays official 30-second previews from Apple's public iTunes Search API, straight from the browser: no
-   server, no key, licensed previews. The catalog can also carry a YouTube video id per record (src/data/stream_ids.js,
-   filled in by tools/stream-ids.mjs); a full-length path (an embedded player, or a serverless function that resolves
-   audio) can be added on top of that later without touching this file's callers.
+   server, no key, licensed previews. Previews only: full-length streaming is not planned.
 
    Anything that fails falls back to the built-in loop. Mini-games always keep the synthesized loops: beat.Match,
    crowd.Read and go.Digging read phase/BPM/filters off the loop handle, which a stream cannot honour. */
@@ -2489,7 +2502,7 @@ const RP = window.RP;
 const audio = RP.audio;
 const store = RP.u.store;
 const KEY = "reparte.stream";
-const ST = RP.stream = { on: !!store.get(KEY), unlocked: !!store.get(KEY + ".unlocked"), cache: {}, ids: (RP.data && RP.data.streamIds) || {} };
+const ST = RP.stream = { on: !!store.get(KEY), unlocked: !!store.get(KEY + ".unlocked"), cache: {} };
 ST.setOn = v => { ST.on = !!v; store.set(KEY, ST.on); };
 ST.unlock = () => { ST.unlocked = true; store.set(KEY + ".unlocked", true); ST.setOn(true); };
 
@@ -2539,12 +2552,14 @@ const score = (rec, r) => {
 };
 ST.log = [];                                        // the last few things the patch did, for debugging in the console
 const note = (...a) => { ST.log.push(a.join(" ")); if (ST.log.length > 40) ST.log.shift(); };
-/* the search runs as a script tag (JSONP, "callback=") first: it needs no CORS, so it works from file:// copies
-   and whenever Apple's CORS header is missing (it is for a null origin); fetch is the fallback */
+/* on http(s) pages the search is a plain fetch (Apple answers https origins with CORS open); the script tag (JSONP,
+   "callback=") is used only on file:// copies, whose null origin gets no CORS header. A script tag runs Apple's reply
+   as code in this page, so it is kept off the web build. */
 let jsonpN = 0;
 const jsonp = (url, ms) => new Promise((res, rej) => {
   const cb = "__rpItunes" + (++jsonpN);
   const sc = document.createElement("script");
+  sc.referrerPolicy = "no-referrer";
   let called = false;
   const done = (ok, v) => { clearTimeout(tm); delete window[cb]; sc.remove(); ok ? res(v) : rej(v); };
   const tm = setTimeout(() => done(false, new Error("timeout")), ms);
@@ -2569,23 +2584,27 @@ ST.resolve = async rec => {
   for (const q of tries.slice(0, 4)) { out = await lookup(Object.assign({}, rec, q), q.artist || q.title ? [q.artist, q.title].filter(Boolean).join(" - ") : ""); if (out) break; }
   return (ST.cache[rec.id] = out);
 };
+const fetchJson = async url => {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
+  try { const r = await fetch(url, { signal: ac.signal, referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error("search http " + r.status); return await r.json(); }
+  finally { clearTimeout(tm); }
+};
+const search = url => location.protocol === "file:" ? jsonp(url, 8000) : fetchJson(url);
+/* only Apple's own hosts are trusted as a preview source */
+const PREVIEW_OK = /^https:\/\/([\w-]+\.)*(itunes\.apple\.com|mzstatic\.com)\//;
+ST.previewOk = u => PREVIEW_OK.test(String(u || ""));
 async function lookup(rec, as) {
   let out = null, j = null, why = "";
-  try { j = await jsonp(searchUrl(rec), 8000); }
+  try { j = await search(searchUrl(rec)); }
   catch (e0) {
-    note("jsonp failed:", e0.message, "- retrying");   // Apple throttles bursts with an empty reply; one retry after a pause
+    note("search failed:", e0.message, "- retrying");   // Apple throttles bursts with an empty reply; one retry after a pause
     await new Promise(r => setTimeout(r, 1500));
-    try { j = await jsonp(searchUrl(rec), 8000); } catch (e1) {
-    note("jsonp failed again:", e1.message);
-    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
-    try { const r = await fetch(searchUrl(rec), { signal: ac.signal }); if (r.ok) j = await r.json(); else why = "search http " + r.status; }
-    catch (e2) { why = "search failed (" + (e2.message || e2) + ")"; } finally { clearTimeout(tm); }
-    }
+    try { j = await search(searchUrl(rec)); } catch (e1) { note("search failed again:", e1.message); why = "search failed (" + (e1.message || e1) + ")"; }
   }
   if (j) {
-    const best = (j.results || []).filter(x => x.previewUrl).map(x => [score(rec, x), x]).sort((p, q) => q[0] - p[0])[0];
+    const best = (j.results || []).filter(x => ST.previewOk(x.previewUrl)).map(x => [score(rec, x), x]).sort((p, q) => q[0] - p[0])[0];
     if (best && best[0] >= 4) out = { url: best[1].previewUrl, title: best[1].trackName, artist: best[1].artistName, duration: Math.round((best[1].trackTimeMillis || 0) / 1000), preview: true };
-    else why = best && best[0] > -99 ? "no close match (best: " + best[1].artistName + " - " + best[1].trackName + ")" : "no match on iTunes";
+    else why = !best ? "no preview from Apple on iTunes" : best[0] > -99 ? "no close match (best: " + best[1].artistName + " - " + best[1].trackName + ")" : "no match on iTunes";
   }
   note(rec.id, (as ? "(as " + as + ") " : "") + (out ? "-> " + out.artist + " - " + out.title : "-> " + why));
   if (!out) ST.lastWhy = why;
@@ -2734,7 +2753,7 @@ try {
    Rules of the house: integer fillRects only, light from the upper left, hue-shifted ramps,
    gradients in clean in-between colour steps (no dot dithering), deterministic (opts.seed), lit "daytime-neutral" colors,
    emissive helpers RETURN [[x,y,w,h],...] so the engine can keep those pixels bright at night.
-   Full reference: docs/PAINTKIT.md
+   Full reference: docs/GUIDE.md#paint-kit
    ===================================================================================== */
 (function () {
 "use strict";
@@ -5940,7 +5959,7 @@ try {
    depth-sorted actors with VGA shading, banded light maps, particle effects, dialog
    with choices, phone menu (messages, subway map, record crate, gear), mini-game host,
    acts with title cards, autosave. Content (acts, rooms, items, mini-games) registers
-   through the API documented in docs/ENGINE_API.md. */
+   through the API documented in docs/GUIDE.md#engine-api. */
 (function () {
 "use strict";
 const RP = window.RP;
@@ -7019,7 +7038,7 @@ RP.goto = async function (id, x, y, face, opts = {}) {
   if (!def) { console.error("no room " + id); RP.test.errors.push("no room " + id); return; }
   if (cur && !opts.instant) await RP.fadeTo(1, opts.travel ? 500 : 300);
   const from = cur ? cur.id : null;
-  try { if (cur && cur.def.leave) await cur.def.leave(S, id); } catch (e) { console.error(e); }
+  try { if (cur && cur.def.leave && !opts.restore) await cur.def.leave(S, id); } catch (e) { console.error(e); }
   cur = makeInstance(def);
   S.room = id;
   const st = def.start || {};
@@ -7085,7 +7104,7 @@ function bindInput() {
       e.stopPropagation();
       if (muteKey) { e.preventDefault(); setMute(!muted()); }
       // Escape backs out of the slot list, or resumes
-      if (e.key === "Escape") { e.preventDefault(); const back = pauseOv && pauseOv.querySelector(".slotlist") && pauseOv.querySelector(".erow .btn"); if (back) back.click(); else setPaused(false); }
+      if (e.key === "Escape") { e.preventDefault(); const back = pauseOv && pauseOv.querySelector(".slotlist") && pauseOv.querySelector(".mi.back"); if (back) back.click(); else setPaused(false); }
       return;
     }
     if (muteKey && !MG.active) { e.preventDefault(); e.stopPropagation(); setMute(!muted()); }
@@ -7099,6 +7118,7 @@ function bindInput() {
     // never steal keys from a text box (the DJ-name field): H used to vanish from typed names
     const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (typing) return;
+    if (!gameShown() || document.getElementById("title")) return;   // on the title the keys belong to its menu (Tab must move focus)
     if (!busy && !e.ctrlKey && !e.metaKey && !e.altKey && dom.overlays.childElementCount === 0 && (e.key === "h" || e.key === "H" || e.key === "Tab")) { e.preventDefault(); revealHotspots(); return; }
     if (!busy && !e.ctrlKey && !e.metaKey && !e.altKey && dom.overlays.childElementCount === 0) {
       const map = { l: "look", p: "pickup", u: "use", o: "open", t: "talk", s: "push", c: "close", g: "give", y: "pull" };
@@ -7159,26 +7179,32 @@ function save() {
   store.set(SAVE_KEY, S);
 }
 RP.save = save;
-RP.hasSave = () => { const d = store.get(SAVE_KEY); return !!(d && ROOMS[d.room]); };   // a save from a level this build lacks does not count
-RP.loadSave = async function () {
-  const d = store.get(SAVE_KEY);
-  if (!d || !ROOMS[d.room]) return false;
-  if (!fast && RP.audio && RP.audio.ready) { RP.audio.unlock(); await RP.audio.ready(); }   // as RP.startAct: music never starts against a waking context
-  S = Object.assign(baseState(), d);
-  applyWardrobe();
-  renderInv(); updateHud();
-  await RP.goto(S.room, S.kx, S.ky, S.face, { instant: true });
+/* one shape check for every saved state (autosave, slots, restore): a known room, an object of flags, arrays where arrays are
+   expected, finite numbers. Anything else (older build, hand edit, half-written value) counts as no save */
+function validSave(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d) || !ROOMS[d.room]) return false;
+  if (d.f !== undefined && (!d.f || typeof d.f !== "object" || Array.isArray(d.f))) return false;
+  for (const k of ["inv", "records", "msgs", "done", "unlocked"]) if (d[k] !== undefined && !Array.isArray(d[k])) return false;
+  for (const k of ["act", "kx", "ky", "cash", "fans"]) if (d[k] !== undefined && !Number.isFinite(d[k])) return false;
   return true;
-};
+}
+RP.validSave = validSave;
+RP.hasSave = () => validSave(store.get(SAVE_KEY));   // a save from a level this build lacks does not count
+/* load a (validated) state: a bad one returns false and leaves the previous state alone; a throw while entering the room is caught too */
+async function applyState(d, copy) {
+  if (!validSave(d)) return false;
+  const prev = S;
+  try {
+    if (!fast && RP.audio && RP.audio.ready) { RP.audio.unlock(); await RP.audio.ready(); }   // as RP.startAct: music never starts against a waking context
+    S = Object.assign(baseState(), copy ? JSON.parse(JSON.stringify(d)) : d);
+    applyWardrobe(); renderInv(); updateHud();
+    await RP.goto(S.room, S.kx, S.ky, S.face, { instant: true, restore: true });
+    return true;
+  } catch (e) { console.error(e); S = prev; return false; }
+}
+RP.loadSave = () => applyState(store.get(SAVE_KEY), false);
 RP.clearSave = () => store.del(SAVE_KEY);
-RP.restore = async function (d) {
-  if (!fast && RP.audio && RP.audio.ready) { RP.audio.unlock(); await RP.audio.ready(); }
-  if (!d || !ROOMS[d.room]) return false;
-  S = Object.assign(baseState(), JSON.parse(JSON.stringify(d)));
-  applyWardrobe(); renderInv(); updateHud();
-  await RP.goto(S.room, S.kx, S.ky, S.face, { instant: true });
-  return true;
-};
+RP.restore = d => applyState(d, true);
 
 /* ======================================================================
    save slots: three manual slots next to the autosave, each { S, when, label } under SAVE_KEY + ".slot1..3"
@@ -7193,7 +7219,7 @@ function slotLabel(st) {
 /* read a slot; anything malformed (bad JSON comes back null from store.get, a wrong shape, a room this build lacks) is empty */
 function readSlot(n) {
   const d = store.get(slotKey(n));
-  if (!d || typeof d !== "object" || !d.S || typeof d.S !== "object" || !ROOMS[d.S.room]) return null;
+  if (!d || typeof d !== "object" || !validSave(d.S)) return null;
   return { S: d.S, when: +d.when || 0, label: typeof d.label === "string" ? d.label : slotLabel(d.S) };
 }
 RP.slots = () => { const out = []; for (let n = 1; n <= SLOTS; n++) { const d = readSlot(n); out.push({ n, empty: !d, label: d ? d.label : "", when: d ? d.when : 0 }); } return out; };
@@ -7226,7 +7252,22 @@ async function loadSlot(n, opts = {}) {
 }
 RP.loadSlot = loadSlot;
 const fmtWhen = t => { try { return new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
-/* the slot list, drawn into any box (the in-game picker, the pause overlay, the title panel). done(n | null) */
+/* classic adventure-game menu lists: Up/Down move between the items inside root (wrapping), Enter/Space activate the focused <button> */
+function menuNav(root, sel) {
+  if (root._nav) return;
+  root._nav = true;
+  root.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    if (e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
+    const items = [...root.querySelectorAll(sel)].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!items.length) return;
+    e.preventDefault();
+    const i = items.indexOf(document.activeElement);
+    items[e.key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1)].focus({ preventScroll: true });
+  });
+}
+RP.menuNav = menuNav;
+/* the slot list, drawn into any box (the in-game picker, the pause overlay, the title panel), as plain text lines. done(n | null) */
 function slotUI(box, mode, done) {
   box.innerHTML = "";
   el("h2", { text: mode === "save" ? "SAVE GAME" : "LOAD GAME" }, box);
@@ -7242,10 +7283,10 @@ function slotUI(box, mode, done) {
     if (!first) first = bt;
     bt.addEventListener("click", () => done(x.n));
   });
-  const row = el("div", { cls: "erow" }, box);
-  const back = el("button", { cls: "btn", type: "button", text: "BACK" }, row);
+  const back = el("button", { cls: "mi back", type: "button", text: "BACK" }, box);
   back.addEventListener("click", () => done(null));
-  box.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); } });
+  box.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); } };
+  menuNav(box, ".slotrow, .mi");
   setTimeout(() => (first || back).focus({ preventScroll: true }), 30);
 }
 RP.slotUI = slotUI;
@@ -7293,24 +7334,26 @@ function showPause() {
   if (pauseOv) pauseOv.remove();
   const ov = pauseOv = overlay("pause");
   const box = el("div", { cls: "cratebox pausebox", role: "dialog", "aria-label": "Paused" }, ov);
+  menuNav(box, ".mi, .slotrow");
   const main = () => {
-    box.innerHTML = "";
+    box.innerHTML = ""; box.onkeydown = null;
     el("h2", { text: "PAUSED" }, box);
     const col = el("div", { cls: "pausemenu" }, box);
-    const b = (text, fn, cls) => { const x = el("button", { cls: "btn" + (cls ? " " + cls : ""), type: "button", text }, col); x.addEventListener("click", fn); return x; };
+    const lock = busy || MG.active;
+    // an unavailable item stays in the list, dimmed (aria-disabled); activating it only explains why
+    const b = (text, fn, cls, why) => {
+      const x = el("button", { cls: "mi" + (cls ? " " + cls : ""), type: "button", text }, col);
+      if (why) { x.setAttribute("aria-disabled", "true"); x.title = why; }
+      x.addEventListener("click", () => { if (why) { note.textContent = why; toast(why); } else fn(); });
+      return x;
+    };
     const res = b("RESUME", () => setPaused(false), "primary");
-    const sv = b("SAVE GAME", () => slotUI(box, "save", n => { if (n) saveSlot(n, false); main(); }));
-    if (busy || MG.active) { sv.disabled = true; sv.title = "You can save once this scene or mini-game is over"; }
-    const ld = b("LOAD GAME", () => {
-      if (busy || MG.active) { note.textContent = "Finish this first."; toast("Finish this first"); return; }
-      slotUI(box, "load", n => { if (n) loadSlot(n); else main(); });
-    });
-    if (!RP.hasSlots()) { ld.disabled = true; ld.title = "No saved games yet"; }
+    b("SAVE GAME", () => slotUI(box, "save", n => { if (n) saveSlot(n, false); main(); }), "", lock ? "You can save once this scene or mini-game is over" : "");
+    b("LOAD GAME", () => slotUI(box, "load", n => { if (n) loadSlot(n); else main(); }), "", lock ? "Finish this first" : !RP.hasSlots() ? "No saved games yet" : "");
     const snd = b("", () => setMute(!muted()));
     snd.dataset.muteLabel = "SOUND"; muteLabels();
-    const q = b("QUIT TO TITLE", () => { setPaused(false); save(); if (RP.onQuit) RP.onQuit(); });
-    if (busy || MG.active) { q.disabled = true; q.title = "You can quit once this scene or mini-game is over"; }
-    const note = el("p", { cls: "slotnote", text: busy || MG.active ? "Saving and quitting wait until this scene is over." : "Pause / Shift+P to resume. M toggles sound." }, box);
+    b("QUIT TO TITLE", () => { setPaused(false); save(); if (RP.onQuit) RP.onQuit(); }, "", lock ? "You can quit once this scene or mini-game is over" : "");
+    const note = el("p", { cls: "slotnote", role: "status", text: lock ? "Saving and quitting wait until this scene is over." : "Pause / Shift+P to resume. M toggles sound." }, box);
     setTimeout(() => res.focus({ preventScroll: true }), 30);
   };
   main();
@@ -7318,6 +7361,7 @@ function showPause() {
 function applyWardrobe() {
   const a = ACTS[S.act];
   if (a && a.wardrobe && RP.chars.get("kid")) RP.chars.update("kid", a.wardrobe);
+  try { const p = a && a.look && a.look(S); if (p && RP.chars.get("kid")) RP.chars.update("kid", p); } catch (e) { console.error(e); }   // optional act hook: choices made in the level (Level 5 outfit)
 }
 RP.startAct = async function (n, opts = {}) {
   const a = ACTS[n];
@@ -7336,7 +7380,7 @@ RP.startAct = async function (n, opts = {}) {
 RP.completeAct = async function (checks) {
   const n = S.act, a = ACTS[n];
   if (!S.done.includes(n)) S.done.push(n);
-  const unlocked = store.get("reparte.unlocked") || [];
+  const unlocked = [].concat(store.get("reparte.unlocked") || []).filter(Number.isFinite);
   if (!unlocked.includes(n + 1)) { unlocked.push(n + 1); store.set("reparte.unlocked", unlocked); }
   await RP.card({ kicker: "LEVEL " + n + " COMPLETE", title: a.doneTitle || a.title, body: a.doneText ? [evalv(a.doneText, S)] : [], checks, button: ACTS[n + 1] ? "NEXT: " + ACTS[n + 1].title : "CONTINUE" });
   if (ACTS[n + 1]) await RP.startAct(n + 1, { carry: true });
@@ -7385,7 +7429,8 @@ RP.layout = layout;
 let last = performance.now();
 function loop(t0) {
   // paused: keep the clock in step (no dt jump on resume) and skip actors, room update and drawing
-  if (paused) { last = t0; requestAnimationFrame(loop); return; }
+  // the title (game hidden) counts as paused too: no updates, no drawing, and the clock does not jump when the game comes back
+  if (paused || !gameShown()) { if (!paused && cur) cur.t0 += t0 - last; last = t0; requestAnimationFrame(loop); return; }
   const t = t0 - pausedMs;   // the game clock (gnow): room time doesn't count the time spent paused
   const dt = Math.min(0.05, (t0 - last) / 1000); last = t0;
   if (cur) {
@@ -7511,7 +7556,7 @@ def("jess", { name: "Jess", height: 92, figure: "curvy", skin: "#e8b48f", hair: 
 } catch (e) { console.error("load error in src/data/cast.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/cast.js: " + e); }
 /* ---- src/data/gear.js ---- */
 try {
-/* Verified gear catalog. Sources in docs/research/gear_and_lore.md
+/* Verified gear catalog. Sources in docs/research/SOURCES.md
  *
  * Rules used when writing this file:
  *  - "year" is only set when a retrieved source supports it; otherwise null.
@@ -7660,7 +7705,7 @@ RP.data.gearNotes = {
 } catch (e) { console.error("load error in src/data/gear.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/gear.js: " + e); }
 /* ---- src/data/lore.js ---- */
 try {
-/* Verified lore catalog (DJs, labels, venues, stores, events). Sources in docs/research/gear_and_lore.md
+/* Verified lore catalog (DJs, labels, venues, stores, events). Sources in docs/research/SOURCES.md
  *
  * Conventions:
  *  - Every entry has "verified": true only when the claims it states (living/deceased status,
@@ -7969,6 +8014,501 @@ window.RP.data.recordStyles = {
     key: "D", mode: "major", keyVerified: true, swing: 0.04, prog: [0, 4, 5, 3],
     note: "Early-90s diva house: a 909 four-on-the-floor with off-beat open hat, an octave-bouncing synth bass and piano stabs on the off-beats.",
     kit: { family: "house909" }, bass: { type: "octave", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 1.1, density: 0.6
+  },
+  chic_good_times: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,0,5,6],
+    note: "Live-band disco groove: straight four-on-the-floor with an off-beat open hat, a bouncing plucked bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","kick":{"vol":0.8,"f0":120,"f1":50,"dec":0.24}}, bass: {"type":"pluck","busy":0.65}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.95, density: 0.6
+  },
+  sylvester_you_make_me_feel_mighty_real: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.04, prog: [0,4,5,3],
+    note: "Hi-NRG-leaning disco: machine-tight 4/4, octave-bouncing bass, off-beat piano stabs and the odd synth bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","c":"....x.......x...","sn":""}, bass: {"type":"octave","busy":0.75}, chords: {"inst":"piano","rhythm":"offbeat","ext":7}, lead: {"type":"bleeps","density":0.25}, brightness: 1.1, density: 0.75
+  },
+  loleatta_holloway_love_sensation: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.05, prog: [0,5,2,6],
+    note: "Big-room disco: dry 4/4 with snare on 2 and 4, an octave-pulse bass and a wide sustained string bed. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"..x...x...x...x."}, bass: {"type":"octave","busy":0.55}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.65
+  },
+  gwen_guthrie_padlock: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.1, prog: [0,3,0,4],
+    note: "Early-80s boogie: a syncopated kick, claps on 2 and 4, a plucked synth-funk bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","k":"x.....x...x.....","c":"....x.......x...","h":"x.x.x.x.x.x.x.x.","sh":""}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.9, density: 0.5
+  },
+  peech_boys_dont_make_me_wait: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,3,6,2],
+    note: "Paradise-Garage-era New York dance: sparse machine groove, a deep sub bass, spaced pad stabs and a few synth bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","kick":{"vol":0.9,"f0":130,"f1":42,"dec":0.38}}, bass: {"type":"sub","busy":0.4,"vol":0.36}, chords: {"inst":"pad","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"bleeps","density":0.2}, brightness: 0.9, density: 0.45
+  },
+  taana_gardner_heartbeat: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,6,5,6],
+    note: "Slow, heavy-bottomed NY boogie-disco: even hats, a round sub bass and sparse electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.85, density: 0.4
+  },
+  loose_joints_is_it_all_over_my_face: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,5,2,6],
+    note: "Percussive loft disco: 4/4 with congas, a plucked bass and loose organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","conga":"x..x..x...x.x...","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.5}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 0.9, density: 0.55
+  },
+  class_action_weekend: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,6,5,6],
+    note: "Early-80s garage: shuffled hats, a rolling sub bass and off-beat piano stabs with the odd bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","h":"o.x.o.x.o.x.o.x."}, bass: {"type":"sub","busy":0.55,"vol":0.34}, chords: {"inst":"piano","rhythm":"offbeat","ext":7}, lead: {"type":"bleeps","density":0.2}, brightness: 0.95, density: 0.6
+  },
+  double_exposure_ten_percent: {
+    key: "G", mode: "major", keyVerified: true, swing: 0.05, prog: [0,4,5,3],
+    note: "Philly-style disco: live-feel 4/4 with off-beat open hat, octave bass and a sustained string bed. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","kick":{"vol":0.85,"f0":125,"f1":50,"dec":0.26}}, bass: {"type":"octave","busy":0.5}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  d_train_youre_the_one_for_me: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.06, prog: [0,5,2,6],
+    note: "Synth boogie: tight machine kit, a bouncing synth bass, off-beat electric piano and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x...x...x...x...","c":"....x.......x...","sn":"","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"pluck","busy":0.7}, chords: {"inst":"epiano","rhythm":"offbeat","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.1, density: 0.65
+  },
+  sharon_redd_can_you_handle_it: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.04, prog: [0,5,3,4],
+    note: "Late-disco dance floor: 4/4 with an off-beat open hat, octave bass, piano stabs and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.6}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1.05, density: 0.7
+  },
+  dinosaur_l_go_bang: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.05, prog: [0,3,6,2],
+    note: "Avant-disco: a loose, spare 4/4 under a deep sub, a sustained pad and the odd bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"..x...x...x...x.","sh":"","o":""}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.8, density: 0.4
+  },
+  strafe_set_it_off: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Electro-boogie: a hard machine kit, an unbroken sequencer bass, no chords and a few synth bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x...x...x...x...","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.3}, brightness: 1, density: 0.6
+  },
+  garys_gang_keep_on_dancin: {
+    key: "E", mode: "major", keyVerified: false, swing: 0.08, prog: [0,3,0,4],
+    note: "Late-70s disco-funk: 4/4 with busy hats, a plucked bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 0.95, density: 0.6
+  },
+  cheryl_lynn_cheryl_lynn: {
+    key: "D", mode: "major", keyVerified: false, swing: 0.05, prog: [0,5,3,4],
+    note: "Late-70s disco: 4/4 with snare on 2 and 4, octave bass and piano stabs. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"discoMachine"}, bass: {"type":"octave","busy":0.5}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  masters_at_work_blood_vibes_the_ha_dance: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Percussive New York house: raw 909 4/4 with congas, a saw bass and sparse organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","conga":"x..x..x...x.x...","h":"..x...x...x...x.","o":""}, bass: {"type":"saw","busy":0.35}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.65
+  },
+  bucketheads_the_bomb: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Filter-disco house: big 909 4/4 with open hats, an octave-bounce bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","kick":{"vol":1,"f0":155,"f1":46,"dec":0.3}}, bass: {"type":"octave","busy":0.7}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.15, density: 0.75
+  },
+  maw_feat_india_to_be_in_love: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,6,5,6],
+    note: "Late-90s New York vocal house: shuffled kit, a deep sub bass, off-beat electric piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","h":"..x...x...x...x."}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"epiano","rhythm":"offbeat","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.55
+  },
+  nuyorican_soul_runaway: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.07, prog: [0,5,2,6],
+    note: "Latin-tinged house: deep-house kit with congas, a rolling sub bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","conga":"x..x..x...x.x...","o":""}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.9, density: 0.55
+  },
+  kerri_chandler_atmosphere_ep_vol_1: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.06, prog: [0,3,6,2],
+    note: "Jersey deep house: a soft 909 kit, a warm sub bass and a lush sustained pad. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","o":""}, bass: {"type":"sub","busy":0.4}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.1}, brightness: 0.75, density: 0.4
+  },
+  kerri_chandler_the_mood_ep: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.09, prog: [0,6,5,6],
+    note: "Smooth Jersey house: shuffly shaker kit, a soft plucked bass and off-beat electric piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","sh":"xxxxxxxxxxxxxxxx"}, bass: {"type":"pluck","busy":0.35}, chords: {"inst":"epiano","rhythm":"offbeat","ext":9}, lead: {"type":"none"}, brightness: 0.8, density: 0.45
+  },
+  todd_terry_project_weekend: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Late-80s New York house: hard 909 4/4 with a rim, a saw bass, organ stabs and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","rim":"...x.......x..x."}, bass: {"type":"saw","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.1, density: 0.75
+  },
+  royal_house_can_you_party: {
+    key: "B", mode: "major", keyVerified: false, swing: 0.04, prog: [0,3,0,4],
+    note: "Late-80s Chicago-to-New York house: 909 4/4 with 8th hats, plucked bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.65}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.65
+  },
+  black_riot_a_day_in_the_life: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,6,5,6],
+    note: "Late-80s New York house: raw 909 kit, a saw bass, a sustained string bed and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw"}, bass: {"type":"saw","busy":0.55}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.4}, brightness: 1, density: 0.65
+  },
+  barbara_tucker_beautiful_people: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.06, prog: [0,5,3,4],
+    note: "90s gospel-tinged house: piano-house kit, an organ-style bass and off-beat piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"pianoHouse"}, bass: {"type":"organ","busy":0.55}, chords: {"inst":"piano","rhythm":"offbeat","ext":9}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  reel_2_real_i_like_to_move_it: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Ragga-house dance pop: hard 909 4/4, 16th octave bass, organ stabs and bright bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"octave","busy":0.8}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.5}, brightness: 1.15, density: 0.85
+  },
+  ultra_nate_free: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,5,2,6],
+    note: "Late-90s diva house: 909 4/4 with open hats, a saw bass and a sustained string bed. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.5}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.65
+  },
+  armand_van_helden_you_dont_know_me: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.02, prog: [0,4,5,3],
+    note: "Late-90s filter-house: a driving 909 kit with shaker, a busy saw bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","sh":"xxxxxxxxxxxxxxxx"}, bass: {"type":"saw","busy":0.75}, chords: {"inst":"piano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 1.2, density: 0.8
+  },
+  david_morales_presents_the_face_needin_u: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,6,5,6],
+    note: "Peak-time New York vocal house: 909 4/4 with congas, a plucked bass, organ stabs and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","conga":"x..x..x...x.x..."}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1.05, density: 0.75
+  },
+  everything_but_the_girl_missing: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0.04, prog: [0,3,6,2],
+    note: "Mid-90s deep vocal house: soft 909 kit, a rolling sub bass, sustained strings and a few bleeps. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","h":"..x...x...x...x."}, bass: {"type":"sub","busy":0.5,"vol":0.34}, chords: {"inst":"strings","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.5
+  },
+  francois_k_fk_ep: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.05, prog: [0,0,5,6],
+    note: "Dub-house: a spare kit with open hat, a deep sub bass and spaced electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"..x.......x.....","o":"..x...x...x...x."}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"epiano","rhythm":"x.....x.........","ext":9}, lead: {"type":"none"}, brightness: 0.7, density: 0.4
+  },
+  mr_fingers_washing_machine_can_you_feel_it: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,3,6,2],
+    note: "Chicago deep house: a plain drum-machine 4/4, a soft plucked bass, a pad and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"x.x.x.x.x.x.x.x.","sh":""}, bass: {"type":"pluck","busy":0.3}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.35}, brightness: 0.85, density: 0.45
+  },
+  marshall_jefferson_move_your_body: {
+    key: "A", mode: "major", keyVerified: false, swing: 0.04, prog: [0,4,5,3],
+    note: "Piano house: an open-hat 4/4 kit, an octave-bounce bass and bright piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"pianoHouse","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.5}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.65
+  },
+  adonis_no_way_back: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Raw Chicago jack track: a bare drum-machine kit under an unbroken sequencer bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 1.05, density: 0.75
+  },
+  farley_jackmaster_funk_love_cant_turn_around: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.05, prog: [0,3,0,4],
+    note: "Chicago vocal house: 909 4/4 with open hats, a plucked bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909"}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  steve_silk_hurley_jack_your_body: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Chicago jack track: a hard machine kit, a busy repeating saw bass, no chords and an occasional bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"saw","busy":0.85}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.15}, brightness: 1, density: 0.8
+  },
+  chip_e_like_this: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,5,2,6],
+    note: "Early Chicago house: a bare drum-machine 4/4, a plucked bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":""}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 0.95, density: 0.65
+  },
+  cajmere_percolator: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,0,5,6],
+    note: "Ghetto-house: a busy 909 hat pattern with rim, a heavy sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","h":"oxoxoxoxoxoxoxox","sh":"","rim":"...x.......x..x."}, bass: {"type":"sub","busy":0.65}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.2}, brightness: 1, density: 0.7
+  },
+  frankie_knuckles_your_love: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.03, prog: [0,5,3,4],
+    note: "Chicago deep house: soft drum-machine 4/4, a sequencer bass, a sustained pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.4}, brightness: 0.95, density: 0.6
+  },
+  frankie_knuckles_the_whistle_song: {
+    key: "G", mode: "major", keyVerified: true, swing: 0.05, prog: [0,4,5,3],
+    note: "Soft early-90s house: deep-house kit with congas, a warm sub bass and electric-piano stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","conga":"x..x..x...x.x..."}, bass: {"type":"sub","busy":0.4}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.85, density: 0.5
+  },
+  frankie_knuckles_presents_satoshi_tomiie_tears: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,6,5,6],
+    note: "Late-80s deep house: soft 909 kit, a sub bass, sustained strings and a light arpeggio. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"deepHouse"}, bass: {"type":"sub","busy":0.45,"vol":0.34}, chords: {"inst":"strings","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 0.9, density: 0.5
+  },
+  mood_ii_swing_magical_life: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,6,5,6],
+    note: "Modern New York deep house: shuffled kit, a soft sub bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","k":"x...x...x...x..x"}, bass: {"type":"sub","busy":0.4}, chords: {"inst":"organ","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.8, density: 0.5
+  },
+  crystal_waters_gypsy_woman: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0.05, prog: [0,6,5,6],
+    note: "Early-90s piano house: 909 4/4, an organ-style bass and off-beat piano. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"house909"}, bass: {"type":"organ","busy":0.6}, chords: {"inst":"piano","rhythm":"offbeat","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  robin_s_show_me_love: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,5,2,6],
+    note: "Early-90s house: 909 4/4 with open hats, a saw bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.45}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.7
+  },
+  black_box_ride_on_time: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0, prog: [0,5,2,6],
+    note: "Italo-house: bright piano-house kit, an octave-bounce bass and piano stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"pianoHouse","k":"x...x...x...x...","kick":{"vol":0.95,"f0":150,"f1":46,"dec":0.28}}, bass: {"type":"octave","busy":0.6}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.1, density: 0.7
+  },
+  snap_rhythm_is_a_dancer: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Eurodance: a hard 909 4/4, a busy octave bass, organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.8}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.15, density: 0.8
+  },
+  cc_music_factory_gonna_make_you_sweat: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,5,2,6],
+    note: "Hip-house dance pop: a hard 909 kit with rim, a plucked bass, organ stabs and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","rim":"...x.......x..x.","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.1, density: 0.75
+  },
+  grover_washington_jr_winelight: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.14, prog: [0,3,6,2],
+    note: "Smooth-jazz-funk: a soft, swung half-time groove, a sub bass and electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.......x.......","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.6,"f0":110,"f1":48,"dec":0.28},"soft":true}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.8, density: 0.4
+  },
+  model_500_no_ufos: {
+    key: "G#", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Early Detroit techno: a hard machine kit, a busy plucked bass, a pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"pluck","busy":0.8}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.5}, brightness: 1.1, density: 0.7
+  },
+  model_500_night_drive_thru_babylon: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.02, prog: [0,5,3,4],
+    note: "Detroit electro-techno: machine kit with 16th hats, a sub bass, strings and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"xxxxxxxxxxxxxxxx"}, bass: {"type":"sub","busy":0.5,"vol":0.36}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1, density: 0.55
+  },
+  cybotron_clear: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Electro: a broken machine kit with cowbell, an unbroken sequencer bass and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"arp","rate":8,"density":0.5}, brightness: 1, density: 0.65
+  },
+  cybotron_alleys_of_your_mind: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Electro: a broken machine kit, a saw bass, sustained strings and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"saw","busy":0.6}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1, density: 0.6
+  },
+  rhythim_is_rhythim_strings_of_life: {
+    key: "F#", mode: "major", keyVerified: false, swing: 0, prog: [0,3,0,4],
+    note: "Detroit house: a bare 909 4/4 with congas, a minimal sub and big piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","conga":"x..x..x...x.x..."}, bass: {"type":"sub","busy":0.2}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.1, density: 0.6
+  },
+  rhythim_is_rhythim_nude_photo: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Raw Detroit house: rough 909 kit, a sub bass, sparse organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":"..x...x...x...x."}, bass: {"type":"sub","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"bleeps","density":0.25}, brightness: 1, density: 0.7
+  },
+  robert_hood_minimal_nation: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Minimal techno: a bare kick, off-beat hat and rim, a lone sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","o":"","rim":"...x.......x..x.","sh":"","kick":{"vol":1,"f0":140,"f1":44,"dec":0.28}}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.9, density: 0.45
+  },
+  jeff_mills_kat_moda_ep: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Driving Detroit techno: hard kick, 16th hats and open hats, a saw bass and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"xxxxxxxxxxxxxxxx","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.45}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.3}, brightness: 1.2, density: 0.85
+  },
+  underground_resistance_riot_ep: {
+    key: "E", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Militant Detroit techno: hard machine kit, a busy saw bass, a dark pad and an arpeggio. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"saw","busy":0.7}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.5}, brightness: 1.1, density: 0.85
+  },
+  drexciya_the_quest: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,3,6,2],
+    note: "Electro: a broken machine kit with 16th hats, an unbroken sequencer bass and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"xxxxxxxxxxxxxxxx","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.45}, brightness: 1, density: 0.65
+  },
+  "69_4_jazz_funk_classics": {
+    key: "A", mode: "dorian", keyVerified: false, swing: 0.05, prog: [0,3,0,6],
+    note: "Jazzy Detroit techno: a machine kit with shaker, a sub bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","sh":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"bleeps","density":0.2}, brightness: 0.95, density: 0.55
+  },
+  octave_one_i_believe: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,6,5,6],
+    note: "Detroit house: 909 4/4 with open hats, a plucked bass, strings and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909"}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1.05, density: 0.7
+  },
+  reese_just_want_another_chance: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,0,5,6],
+    note: "Detroit bass techno: raw 909 kit, a heavy saw bass and a sustained pad. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.7}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 0.95, density: 0.7
+  },
+  afrika_bambaataa_soulsonic_force_planet_rock: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Electro-funk: a broken machine kit, a plucked bass, strings and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":"","kick":{"vol":0.95,"f0":120,"f1":42,"dec":0.4}}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.05, density: 0.65
+  },
+  kraftwerk_trans_europe_express: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Machine-pop: a dry, soft machine kick and snare, an unbroken sequencer bass, strings and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"","o":"","kick":{"vol":0.8,"f0":120,"f1":50,"dec":0.22},"soft":true}, bass: {"type":"seq16","register":0}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1, density: 0.5
+  },
+  egyptian_lover_egypt_egypt: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,3,6,2],
+    note: "West-coast electro: long 808-style kick, a sub bass, no chords and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":"","kick":{"vol":1,"f0":110,"f1":38,"dec":0.6}}, bass: {"type":"sub","busy":0.6}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.5}, brightness: 1, density: 0.65
+  },
+  newcleus_jam_on_it: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,5,2,6],
+    note: "Electro-funk: a broken machine kit, a plucked bass, organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.05, density: 0.65
+  },
+  mantronix_bassline: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Electro: a broken machine kit and a busy saw bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x...x..x..x.x...","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"saw","busy":0.8}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 1, density: 0.7
+  },
+  man_parrish_hip_hop_be_bop: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,6,5,6],
+    note: "Electro: a broken machine kit, a sequencer bass and a fast arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"arp","rate":16,"density":0.4}, brightness: 1, density: 0.65
+  },
+  warp_9_light_years_away: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,3,6,2],
+    note: "Space-boogie electro: a machine kit, a plucked bass, a pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"","o":""}, bass: {"type":"pluck","busy":0.5}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.4}, brightness: 1, density: 0.55
+  },
+  sugarhill_gang_rappers_delight: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,6,5,6],
+    note: "Disco-band groove: 4/4 with snare on 2 and 4, an octave bass and no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.55}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.95, density: 0.5
+  },
+  grandmaster_flash_furious_five_the_message: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,3,6,2],
+    note: "Slow electro-hip-hop: a machine kit, a sub bass, a pad and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.9,"f0":115,"f1":42,"dec":0.4}}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.45
+  },
+  grandmaster_flash_wheels_of_steel: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.15, prog: [0,0,5,6],
+    note: "Break-driven hip-hop: a sparse breakbeat kit and a sub bass; no chords. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.95, density: 0.4
+  },
+  ll_cool_j_i_need_a_beat: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.12, prog: [0,0,5,6],
+    note: "808-era hip-hop: a long boomy kick, snare on 2 and 4, a sub bass; nothing else. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","h":"","o":"","kick":{"vol":1,"f0":100,"f1":38,"dec":0.55}}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.4
+  },
+  run_dmc_its_like_that_sucker_mcs: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.1, prog: [0,3,0,4],
+    note: "Hard drum-machine hip-hop: a big kick and snare and a sub; nothing else. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"","o":"","sh":"","kick":{"vol":1,"f0":105,"f1":40,"dec":0.5}}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.1}, brightness: 0.95, density: 0.35
+  },
+  eric_b_rakim_eric_b_is_president: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.18, prog: [0,0,5,6],
+    note: "Golden-age hip-hop: a swung break kit, a sub bass and sparse electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.9, density: 0.45
+  },
+  incredible_bongo_band_bongo_rock: {
+    key: "E", mode: "major", keyVerified: true, swing: 0.1, prog: [0,3,0,4],
+    note: "Percussive breaks: a break kit with congas, a plucked bass and sparse organ stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","conga":"x..x..x...x.x..."}, bass: {"type":"pluck","busy":0.4}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  honey_drippers_impeach_the_president: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.15, prog: [0,0,5,6],
+    note: "Soul-funk break: a loose, dry kit, a plucked bass and sparse electric piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.......x.......","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"pluck","busy":0.35}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.9, density: 0.5
+  },
+  james_brown_funky_drummer: {
+    key: "A", mode: "dorian", keyVerified: false, swing: 0.12, prog: [0,3,0,6],
+    note: "Funk groove: a syncopated kick, snare on 2 and 4, a plucked bass and sparse organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  melvin_bliss_synthetic_substitution: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.14, prog: [0,3,0,4],
+    note: "Break-beat soul: a break kit and a sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.95, density: 0.45
+  },
+  lyn_collins_think_about_it: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.12, prog: [0,6,5,6],
+    note: "Funk: a syncopated kit with an open hat, a saw bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"..x...x...x...x.","sh":""}, bass: {"type":"saw","busy":0.5}, chords: {"inst":"piano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  bob_james_two: {
+    key: "F", mode: "major", keyVerified: true, swing: 0.16, prog: [0,3,0,4],
+    note: "Mellow jazz-funk: a soft, swung break, a sub bass and electric-piano chords. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","k":"x.......x.......","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.7,"f0":110,"f1":44,"dec":0.3},"soft":true}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.75, density: 0.35
+  },
+  the_meters_cissy_strut: {
+    key: "C", mode: "mixolydian", keyVerified: false, swing: 0.13, prog: [0,6,3,0],
+    note: "New Orleans funk: a loose, dry kit, a plucked bass and sparse organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.8,"f0":115,"f1":44,"dec":0.28},"soft":true}, bass: {"type":"pluck","busy":0.5}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.9, density: 0.5
+  },
+  dennis_coffey_detroit_guitar_band_scorpio: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0.1, prog: [0,0,5,6],
+    note: "Funk-rock break: a driving break kit with an open hat, a plucked bass and sparse organ stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"..x...x...x...x.","sh":""}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.65
+  },
+  jeff_mills_waveform_transmission_vol_1: {
+    key: "D", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Hard Detroit techno: a hard kick with 16th hats and a dry acid-style bass; no chords. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"xxxxxxxxxxxxxxxx"}, bass: {"type":"acid","busy":0.5,"slide":0.15,"res":12}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 1.2, density: 0.85
+  },
+  x_101_x_101: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Melodic Detroit techno: a hard kick, a sequencer bass, a pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x."}, bass: {"type":"seq16","register":0}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.35}, brightness: 1.15, density: 0.85
+  },
+  ben_klock_one: {
+    key: "B", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Berlin techno: a dark kit with off-beat hat, a sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","sh":""}, bass: {"type":"sub","busy":0.35,"register":0}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.8, density: 0.6
+  },
+  marcel_dettmann_dettmann: {
+    key: "B", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Berlin techno: a dark kit with rim, a saw bass and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","rim":"...x.......x..x.","h":"..x...x...x...x.","o":""}, bass: {"type":"saw","busy":0.5}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.12}, brightness: 0.75, density: 0.6
+  },
+  ricardo_villalobos_alcachofa: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.09, prog: [0,0,0,0],
+    note: "Loose micro-house: a small kit with rim and shaker, a sub bass and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","rim":"...x.......x..x.","sh":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.25}, brightness: 0.85, density: 0.4
+  },
+  basic_channel_phylyps_trak: {
+    key: "B", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Dub techno: a soft 4/4 with a shaker, a sub bass and spaced chord stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"","o":"","sh":"x.x.x.x.x.x.x.x."}, bass: {"type":"sub","busy":0.25}, chords: {"inst":"epiano","rhythm":"x.....x.........","ext":7}, lead: {"type":"none"}, brightness: 0.65, density: 0.35
+  },
+  basic_channel_quadrant_dub: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Dub techno: a soft kick with a rim, a sparse sub bass and a sustained pad. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"","o":"","sh":"","rim":"...x.......x..x."}, bass: {"type":"sub","busy":0.2}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 0.6, density: 0.3
+  },
+  plastikman_sheet_one: {
+    key: "B", mode: "minor", keyVerified: true, swing: 0, prog: [0,0,0,0],
+    note: "Minimal acid: a bare kit with off-beat hat and shaker, a resonant acid-style bass; no chords. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","o":"","sh":"x.x.x.x.x.x.x.x."}, bass: {"type":"acid","busy":0.45,"slide":0.2,"res":12}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.85, density: 0.55
+  },
+  joey_beltram_energy_flash: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Hard techno: a pounding kick, a busy saw bass, organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"x.x.x.x.x.x.x.x.","kick":{"vol":1,"f0":170,"f1":46,"dec":0.32}}, bass: {"type":"saw","busy":0.85}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.2, density: 0.9
+  },
+  gas_pop: {
+    key: "C", mode: "minor", keyVerified: true, swing: 0, prog: [0,0,0,0],
+    note: "Ambient techno: a soft kick pulse and nothing else, a sub bass and a slow pad. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","k":"x...x...x...x...","c":"","sn":"","h":"","o":"","sh":"","rim":"","kick":{"vol":0.55,"f0":100,"f1":44,"dec":0.5},"soft":true}, bass: {"type":"sub","busy":0.15}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"none"}, brightness: 0.6, density: 0.25
+  },
+  aphex_twin_selected_ambient_works_85_92: {
+    key: "A#", mode: "major", keyVerified: false, swing: 0.05, prog: [0,3,0,4],
+    note: "Early ambient techno: a soft, light break, a sub bass, sparse electric-piano chords and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","soft":true,"kick":{"vol":0.6,"f0":110,"f1":44,"dec":0.3}}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"bleeps","density":0.2}, brightness: 0.7, density: 0.3
+  },
+  klf_chill_out: {
+    key: "C", mode: "major", keyVerified: true, swing: 0, prog: [0,3,0,4],
+    note: "Ambient: no drums, a slow sub bass, a sustained pad and a few bleeps. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","k":"","c":"","sn":"","h":"","o":"","sh":"","rim":""}, bass: {"type":"sub","busy":0.15}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.12}, brightness: 0.6, density: 0.2
+  },
+  the_orb_adventures_beyond_the_ultraworld: {
+    key: "C", mode: "major", keyVerified: false, swing: 0, prog: [0,5,3,4],
+    note: "Ambient house: only a soft shaker, a slow sub bass, a string bed and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","k":"","c":"","sn":"","h":"","o":"","sh":"x.x.x.x.x.x.x.x.","rim":"","soft":true}, bass: {"type":"sub","busy":0.2}, chords: {"inst":"strings","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.2}, brightness: 0.7, density: 0.3
+  },
+  global_communication_76_14: {
+    key: "D", mode: "major", keyVerified: true, swing: 0, prog: [0,3,0,4],
+    note: "Ambient: no drums, a very slow sub bass, a sustained electric-piano bed and a light arpeggio. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","k":"","c":"","sn":"","h":"","o":"","sh":"","rim":""}, bass: {"type":"sub","busy":0.1}, chords: {"inst":"epiano","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.25}, brightness: 0.6, density: 0.2
+  },
+  alexander_robotnick_problemes_d_amour: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Italo: a machine kit, a 16th octave bass, no chords and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","c":"....x.......x..."}, bass: {"type":"octave","busy":0.85}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.45}, brightness: 1.1, density: 0.75
+  },
+  klein_mbo_dirty_talk: {
+    key: "F", mode: "major", keyVerified: false, swing: 0, prog: [0,5,3,4],
+    note: "Italo-disco: a machine kit, a busy plucked bass, piano stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"..x...x...x...x."}, bass: {"type":"pluck","busy":0.8}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.05, density: 0.7
+  },
+  roger_sanchez_another_chance: {
+    key: "G", mode: "minor", keyVerified: true, swing: 0.03, prog: [0, 5, 2, 6],
+    note: "Early-2000s filter-house: a driving 909 kit with off-beat open hat, a busy saw bass, piano stabs and the odd bleep. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"house909","sh":"xxxxxxxxxxxxxxxx"}, bass: {"type":"saw","busy":0.7}, chords: {"inst":"piano","rhythm":"stabs","ext":9}, lead: {"type":"bleeps","density":0.2}, brightness: 1.15, density: 0.75
   }
 };
 })();
@@ -7976,7 +8516,7 @@ window.RP.data.recordStyles = {
 } catch (e) { console.error("load error in src/data/record_styles.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/record_styles.js: " + e); }
 /* ---- src/data/records_house.js ---- */
 try {
-/* Verified record catalog: house, garage, disco, acid. Sources in docs/research/records_house.md */
+/* Verified record catalog: house, garage, disco, acid. Sources in docs/research/SOURCES.md */
 (function () {
 const RP = window.RP = window.RP || {}; RP.data = RP.data || {};
 RP.data.records = (RP.data.records || []).concat([
@@ -8265,7 +8805,7 @@ RP.data.records = (RP.data.records || []).concat([
 } catch (e) { console.error("load error in src/data/records_house.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/records_house.js: " + e); }
 /* ---- src/data/records_more.js ---- */
 try {
-/* Verified record catalog: techno, hip-hop, funk, soul, jazz, leftfield, dollar-bin. Sources in docs/research/records_more.md */
+/* Verified record catalog: techno, hip-hop, funk, soul, jazz, leftfield, dollar-bin. Sources in docs/research/SOURCES.md */
 (function () {
 const RP = window.RP = window.RP || {}; RP.data = RP.data || {};
 RP.data.records = (RP.data.records || []).concat([
@@ -8516,20 +9056,6 @@ RP.data.streamAlias = {
 })();
 
 } catch (e) { console.error("load error in src/data/stream_alias.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/stream_alias.js: " + e); }
-/* ---- src/data/stream_ids.js ---- */
-try {
-/* YouTube video ids for the records, for a future full-length path of the streaming patch (an embedded player, or a
-   serverless function that resolves audio). Keyed by record id; an empty map means nothing resolved yet. Fill it in
-   with `node tools/stream-ids.mjs` from a machine that can reach YouTube; hand-edit entries to correct a bad match. */
-(function () {
-"use strict";
-const RP = window.RP;
-RP.data = RP.data || {};
-RP.data.streamIds = {
-};
-})();
-
-} catch (e) { console.error("load error in src/data/stream_ids.js", e); (window.__loadErrors = window.__loadErrors || []).push("src/data/stream_ids.js: " + e); }
 /* ---- src/minigames/afterparty.js ---- */
 try {
 /* after.Party — 4 AM, the party is dying, sunrise is coming. Use your dying phone to recruit people,
@@ -28172,7 +28698,7 @@ const DEMO = SITE && SITE.level ? SITE : null;
 const link = (href, text, parent, cls) => { const a = el("a", { cls, href, text }, parent); if (SITE && SITE.newTab) { a.target = "_blank"; a.rel = "noopener"; } return a; };
 /* progress: finishing level n stores n + 1 in reparte.unlocked (engine completeAct). Chapter Select and the level
    pages only replay levels you've finished; Level 1's page is always open, since it is the start of the game */
-const finishedLevels = () => (store.get("reparte.unlocked") || []).map(n => n - 1).filter(n => n >= 1);
+const finishedLevels = () => (Array.isArray(store.get("reparte.unlocked")) ? store.get("reparte.unlocked") : []).map(n => n - 1).filter(n => n >= 1);
 const isFinished = n => finishedLevels().includes(n);
 const pageOpen = n => n === 1 || !!(SITE && SITE.artifact) || isFinished(n); // claude.ai artifacts can't see progress made elsewhere, so they never lock
 /* "LEVELS 1 2 3 4 5 · FULL GAME" under the title menu (the current level and locked levels are not links) */
@@ -28240,35 +28766,70 @@ function showTitle() {
   const tl = el("p", { cls: "tagline" }, box);
   el("span", { text: "From broke-ass bedroom DJ to festival headliner." }, tl); el("span", { text: "One questionable decision at a time." }, tl);
   if (DEMO && !pageOpen(DEMO.level)) { lockedPage(box); return; }
-  const menu = el("div", { cls: "menu" }, box);
-  const panel = el("div", { cls: "panelbox", hidden: "" }, box);
+  // classic adventure-game menu: one centred list of text lines. EXTRAS and OPTIONS open sub-lists in place of it; panels replace it too, each with BACK.
+  const menu = el("div", { cls: "menu", role: "group", "aria-label": "Main menu" }, box);
+  const pw = el("div", { cls: "panelwrap", hidden: "" }, box);
+  const panel = el("div", { cls: "panelbox", hidden: "" }, pw);
+  const backBtn = el("button", { type: "button", cls: "mi back", text: "BACK" }, pw);
   const go = fn => () => { RP.audio.ctx(); fn(); };
-  const add = (label, fn) => { const b = el("button", { type: "button", text: label }, menu); b.addEventListener("click", go(fn)); return b; };
-  // CONTINUE | NEW GAME as one split button; CONTINUE stays in place, greyed, until there is a save
-  const split = el("div", { cls: "split", role: "group", "aria-label": "Play" }, menu);
-  const saved = RP.hasSave();
-  const bCont = el("button", { type: "button", cls: "cont", text: "CONTINUE" }, split);
-  if (saved) bCont.addEventListener("click", go(async () => { closeTitle(); if (!(await RP.loadSave())) { showTitle(); } }));
-  else { bCont.disabled = true; bCont.title = "No saved game yet"; }
-  // LOAD: the three manual save slots (RP.slotUI in the panel below); greyed until one of them holds a game
-  const bLoad = el("button", { type: "button", cls: "load", text: "LOAD" }, split);
-  if (RP.hasSlots()) bLoad.addEventListener("click", go(() => loadPanel(panel)));
-  else { bLoad.disabled = true; bLoad.title = "No saved games yet (save from MENU or the pause screen)"; }
-  const bNew = el("button", { type: "button", cls: "new", text: DEMO ? "PLAY LEVEL " + DEMO.level : "NEW GAME" }, split);
-  bNew.addEventListener("click", go(() => newGame(panel)));
-  const first = [saved ? bCont : bNew];
-  add("HOW TO PLAY", () => toggle(panel, howTo));
+  let cur = "main", from = null;   // the list on show, and the list + item a panel was opened from
+  const add = (label, fn) => { const b = el("button", { type: "button", cls: "mi", text: label }, menu); b.dataset.k = label; b.addEventListener("click", go(() => fn(b))); return b; };
   const hasChapters = !DEMO && Object.keys(RP.acts).length > 1;
-  if (hasChapters) add("CHAPTER SELECT", () => { chapters(panel); themeSync(2000); });
-  add("JUKEBOX", () => toggle(panel, jukebox));
-  add("MINI-GAMES", () => toggle(panel, arcade));
-  add("CREDITS", () => toggle(panel, credits));
-  // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
-  const bSnd = add("", () => RP.toggleMute());
-  bSnd.dataset.muteLabel = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON");
+  const saved = RP.hasSave();
+  const closePanel = () => { stopPreview(); panel.hidden = true; pw.hidden = true; box.classList.remove("inpanel"); };
+  const show = (name, focusKey) => {
+    closePanel(); cur = name; menu.hidden = false; menu.innerHTML = "";
+    menu.setAttribute("aria-label", { main: "Main menu", extras: "Extras", options: "Options" }[name]);
+    LISTS[name]();
+    const items = [...menu.querySelectorAll(".mi")];
+    const f = items.find(x => x.dataset.k === focusKey) || items[0];
+    setTimeout(() => f && f.focus({ preventScroll: true }), 30);
+    themeSync(2000);
+  };
+  const back = () => { const f = from || { list: "main" }; show(f.list, f.key); };
+  // a panel: fill it, hide the list, remember where BACK goes
+  const open = (opener, prep) => {
+    from = { list: cur, key: opener && opener.dataset.k };
+    stopPreview(); panel.onkeydown = null;
+    panel.innerHTML = ""; panel.className = "panelbox"; delete panel.dataset.k;
+    prep(panel);
+    menu.hidden = true; panel.hidden = false; pw.hidden = false; box.classList.add("inpanel");
+    themeSync(2000);
+    setTimeout(() => { if (!pw.hidden && !pw.contains(document.activeElement)) (panel.querySelector("input, button") || backBtn).focus({ preventScroll: true }); }, 60);
+  };
+  backBtn.addEventListener("click", back);
+  const LISTS = {
+    main() {
+      if (saved) add("CONTINUE", async () => { closeTitle(); if (!(await RP.loadSave())) { showTitle(); } });
+      add(DEMO ? "PLAY LEVEL " + DEMO.level : "NEW GAME", b => open(b, p => newGame(p)));
+      if (RP.hasSlots()) add("LOAD GAME", b => open(b, p => loadPanel(p, back)));
+      if (hasChapters) add("CHAPTER SELECT", b => open(b, p => chapters(p)));
+      add("EXTRAS", () => show("extras"));
+      add("OPTIONS", () => show("options"));
+    },
+    extras() {
+      add("JUKEBOX", b => open(b, p => { p.dataset.k = "jukebox"; jukebox(p); }));
+      add("MINI-GAMES", b => open(b, p => { p.dataset.k = "arcade"; arcade(p); }));
+      add("CREDITS", b => open(b, p => { p.dataset.k = "credits"; credits(p); }));
+      add("BACK", () => show("main", "EXTRAS")).classList.add("back");
+    },
+    options() {
+      // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
+      const bSnd = add("", () => RP.toggleMute());
+      bSnd.dataset.muteLabel = "SOUND"; bSnd.dataset.k = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON"); bSnd.setAttribute("aria-pressed", RP.isMuted() ? "false" : "true");
+      add("HOW TO PLAY", b => open(b, p => { p.dataset.k = "howTo"; howTo(p); }));
+      add("BACK", () => show("main", "OPTIONS")).classList.add("back");
+    },
+  };
+  RP.menuNav(menu, ".mi");
+  // Escape goes back: out of a panel, or out of a sub-list
+  ov.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    if (!pw.hidden) { e.preventDefault(); back(); } else if (cur !== "main") { e.preventDefault(); show("main", cur.toUpperCase()); }
+  });
+  show("main");
   if (DEMO) el("p", { cls: "small", text: "Level " + DEMO.level + " of " + DEMO.names.length + ": " + DEMO.names[DEMO.level - 1] }, box);
   if (SITE && !hasChapters) levelNav(box); // the full game keeps these links inside CHAPTER SELECT
-  setTimeout(() => first[0] && first[0].focus({ preventScroll: true }), 50);
   // the title theme starts on the first click or key (browsers won't play sound before that)
   themeOn = false;
   const wake = () => { themeOn = true; themeSync(0); };
@@ -28298,19 +28859,15 @@ function lockedPage(box) {
   link(DEMO.full, "PLAY THE FULL GAME", row, "btn primary").style.textDecoration = "none";
   levelNav(box);
 }
-function loadPanel(panel) {
-  stopPreview();
-  if (!panel.hidden && panel.dataset.k === "load") { panel.hidden = true; themeSync(2000); return; }
-  panel.innerHTML = ""; panel.className = "panelbox slotbox-t"; panel.dataset.k = "load"; panel.hidden = false;
+function loadPanel(panel, back) {
+  panel.className = "panelbox slotbox-t"; panel.dataset.k = "load";
   RP.slotUI(panel, "load", async n => {
-    if (!n) { panel.hidden = true; themeSync(2000); return; }
+    if (!n) { back(); return; }
     closeTitle();
     if (!(await RP.loadSlot(n))) showTitle();
   });
-  themeSync(2000);
 }
 function closeTitle() { themeOn = false; clearTimeout(themeTimer); themeTimer = 0; RP.audio.titleTheme.stop(0.5); stopPreview(); if (titleEl) { titleEl.remove(); titleEl = null; } RP.hideGame(false); RP.layout(); }
-function toggle(panel, fill) { stopPreview(); if (!panel.hidden && panel.dataset.k === fill.name) { panel.hidden = true; themeSync(2000); return; } panel.innerHTML = ""; panel.className = "panelbox"; panel.dataset.k = fill.name; fill(panel); panel.hidden = false; themeSync(2000); }
 /* JUKEBOX: every record in the game, with a loop in its style (RP.audio.recordLoop) */
 let preview = null, previewId = null;
 function stopPreview() { if (preview) { try { preview.stop(); } catch (e) { /* already stopped */ } } preview = null; previewId = null; }
@@ -28366,18 +28923,18 @@ function credits(p) {
   el("p", { text: "A game by Carlos Franzetti." }, p);
   el("a", { href: REPO_URL, text: "github.com/CarlosFranzetti/Repartee", target: "_blank", rel: "noopener" }, el("p", {}, p));
   el("p", { text: "Inspired by Maniac Mansion, Zak McKracken and the Alien Mindbenders, and The Secret of Monkey Island." }, p);
-  el("p", { text: "All graphics are drawn in code and all music is synthesized live in your browser. No samples, no recordings." }, p);
+  el("p", { text: "All graphics are drawn in code and all music is synthesized live in your browser. No samples, no recordings. The one exception is an optional hidden mode that plays Apple's official 30-second previews, streamed from Apple." }, p);
   el("h3", { text: "REAL RECORDS, REAL PEOPLE" }, p);
   el("p", { text: "Records, labels, artists, DJs, gear and venues named in the game are real and referenced as homage. Release details were checked against Discogs and Wikipedia where possible; BPMs are approximate and in-game prices are game values, not market prices." }, p);
   el("p", { text: "Appearances and dialogue by real DJs are fictional and respectful cameos. They do not imply endorsement or involvement. Every fictional character (promoters, neighbors, bosses, rivals) is invented." }, p);
   el("p", { text: "The records, labels and artists named here are real, and are named as homage." }, p);
-  el("p", { text: "All music is synthesized: there are no recordings, samples, melodies or lyrics from the originals. A record's loop borrows only its tempo, key and feel." }, p);
+  el("p", { text: "All music is synthesized: there are no recordings, samples, melodies or lyrics from the originals. A record's loop borrows only its tempo, key and feel. (An optional hidden mode plays Apple's official 30-second previews, streamed from Apple.)" }, p);
   el("a", { href: "https://repartee-umber.vercel.app/takedown", text: "Rights holder? Request a removal", target: "_blank", rel: "noopener" }, el("p", {}, p));
   const n = (RP.data.records || []).length;
   el("p", { text: n + " real records in the catalog." }, p);
 }
 async function newGame(panel) {
-  panel.innerHTML = ""; panel.hidden = false; panel.dataset.k = "new";
+  panel.dataset.k = "new";
   el("p", { text: "What's your DJ name? (Promoters will spell it wrong anyway.)" }, panel);
   const row = el("div", { cls: "namebox" }, panel);
   const inp = el("input", { type: "text", maxlength: "16", value: store.get("reparte.name") || "", placeholder: "DJ NAME", "aria-label": "DJ name" }, row);
@@ -28395,7 +28952,7 @@ async function newGame(panel) {
   setTimeout(() => inp.focus(), 30);
 }
 function chapters(panel) {
-  panel.innerHTML = ""; panel.hidden = false; panel.dataset.k = "ch";
+  panel.dataset.k = "ch";
   const done = finishedLevels();
   el("p", { text: done.length ? "Replay any level you've finished, with a sensible starting setup." : "Nothing to replay yet. Finish a level in the story and it opens up here." }, panel);
   const list = el("div", { cls: "chapters" }, panel);

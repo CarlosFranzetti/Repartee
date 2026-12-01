@@ -1082,7 +1082,7 @@ RP.goto = async function (id, x, y, face, opts = {}) {
   if (!def) { console.error("no room " + id); RP.test.errors.push("no room " + id); return; }
   if (cur && !opts.instant) await RP.fadeTo(1, opts.travel ? 500 : 300);
   const from = cur ? cur.id : null;
-  try { if (cur && cur.def.leave) await cur.def.leave(S, id); } catch (e) { console.error(e); }
+  try { if (cur && cur.def.leave && !opts.restore) await cur.def.leave(S, id); } catch (e) { console.error(e); }
   cur = makeInstance(def);
   S.room = id;
   const st = def.start || {};
@@ -1223,26 +1223,32 @@ function save() {
   store.set(SAVE_KEY, S);
 }
 RP.save = save;
-RP.hasSave = () => { const d = store.get(SAVE_KEY); return !!(d && ROOMS[d.room]); };   // a save from a level this build lacks does not count
-RP.loadSave = async function () {
-  const d = store.get(SAVE_KEY);
-  if (!d || !ROOMS[d.room]) return false;
-  if (!fast && RP.audio && RP.audio.ready) { RP.audio.unlock(); await RP.audio.ready(); }   // as RP.startAct: music never starts against a waking context
-  S = Object.assign(baseState(), d);
-  applyWardrobe();
-  renderInv(); updateHud();
-  await RP.goto(S.room, S.kx, S.ky, S.face, { instant: true });
+/* one shape check for every saved state (autosave, slots, restore): a known room, an object of flags, arrays where arrays are
+   expected, finite numbers. Anything else (older build, hand edit, half-written value) counts as no save */
+function validSave(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d) || !ROOMS[d.room]) return false;
+  if (d.f !== undefined && (!d.f || typeof d.f !== "object" || Array.isArray(d.f))) return false;
+  for (const k of ["inv", "records", "msgs", "done", "unlocked"]) if (d[k] !== undefined && !Array.isArray(d[k])) return false;
+  for (const k of ["act", "kx", "ky", "cash", "fans"]) if (d[k] !== undefined && !Number.isFinite(d[k])) return false;
   return true;
-};
+}
+RP.validSave = validSave;
+RP.hasSave = () => validSave(store.get(SAVE_KEY));   // a save from a level this build lacks does not count
+/* load a (validated) state: a bad one returns false and leaves the previous state alone; a throw while entering the room is caught too */
+async function applyState(d, copy) {
+  if (!validSave(d)) return false;
+  const prev = S;
+  try {
+    if (!fast && RP.audio && RP.audio.ready) { RP.audio.unlock(); await RP.audio.ready(); }   // as RP.startAct: music never starts against a waking context
+    S = Object.assign(baseState(), copy ? JSON.parse(JSON.stringify(d)) : d);
+    applyWardrobe(); renderInv(); updateHud();
+    await RP.goto(S.room, S.kx, S.ky, S.face, { instant: true, restore: true });
+    return true;
+  } catch (e) { console.error(e); S = prev; return false; }
+}
+RP.loadSave = () => applyState(store.get(SAVE_KEY), false);
 RP.clearSave = () => store.del(SAVE_KEY);
-RP.restore = async function (d) {
-  if (!fast && RP.audio && RP.audio.ready) { RP.audio.unlock(); await RP.audio.ready(); }
-  if (!d || !ROOMS[d.room]) return false;
-  S = Object.assign(baseState(), JSON.parse(JSON.stringify(d)));
-  applyWardrobe(); renderInv(); updateHud();
-  await RP.goto(S.room, S.kx, S.ky, S.face, { instant: true });
-  return true;
-};
+RP.restore = d => applyState(d, true);
 
 /* ======================================================================
    save slots: three manual slots next to the autosave, each { S, when, label } under SAVE_KEY + ".slot1..3"
@@ -1257,7 +1263,7 @@ function slotLabel(st) {
 /* read a slot; anything malformed (bad JSON comes back null from store.get, a wrong shape, a room this build lacks) is empty */
 function readSlot(n) {
   const d = store.get(slotKey(n));
-  if (!d || typeof d !== "object" || !d.S || typeof d.S !== "object" || !ROOMS[d.S.room]) return null;
+  if (!d || typeof d !== "object" || !validSave(d.S)) return null;
   return { S: d.S, when: +d.when || 0, label: typeof d.label === "string" ? d.label : slotLabel(d.S) };
 }
 RP.slots = () => { const out = []; for (let n = 1; n <= SLOTS; n++) { const d = readSlot(n); out.push({ n, empty: !d, label: d ? d.label : "", when: d ? d.when : 0 }); } return out; };
@@ -1399,6 +1405,7 @@ function showPause() {
 function applyWardrobe() {
   const a = ACTS[S.act];
   if (a && a.wardrobe && RP.chars.get("kid")) RP.chars.update("kid", a.wardrobe);
+  try { const p = a && a.look && a.look(S); if (p && RP.chars.get("kid")) RP.chars.update("kid", p); } catch (e) { console.error(e); }   // optional act hook: choices made in the level (Level 5 outfit)
 }
 RP.startAct = async function (n, opts = {}) {
   const a = ACTS[n];
@@ -1417,7 +1424,7 @@ RP.startAct = async function (n, opts = {}) {
 RP.completeAct = async function (checks) {
   const n = S.act, a = ACTS[n];
   if (!S.done.includes(n)) S.done.push(n);
-  const unlocked = store.get("reparte.unlocked") || [];
+  const unlocked = [].concat(store.get("reparte.unlocked") || []).filter(Number.isFinite);
   if (!unlocked.includes(n + 1)) { unlocked.push(n + 1); store.set("reparte.unlocked", unlocked); }
   await RP.card({ kicker: "LEVEL " + n + " COMPLETE", title: a.doneTitle || a.title, body: a.doneText ? [evalv(a.doneText, S)] : [], checks, button: ACTS[n + 1] ? "NEXT: " + ACTS[n + 1].title : "CONTINUE" });
   if (ACTS[n + 1]) await RP.startAct(n + 1, { carry: true });
@@ -1466,7 +1473,8 @@ RP.layout = layout;
 let last = performance.now();
 function loop(t0) {
   // paused: keep the clock in step (no dt jump on resume) and skip actors, room update and drawing
-  if (paused) { last = t0; requestAnimationFrame(loop); return; }
+  // the title (game hidden) counts as paused too: no updates, no drawing, and the clock does not jump when the game comes back
+  if (paused || !gameShown()) { if (!paused && cur) cur.t0 += t0 - last; last = t0; requestAnimationFrame(loop); return; }
   const t = t0 - pausedMs;   // the game clock (gnow): room time doesn't count the time spent paused
   const dt = Math.min(0.05, (t0 - last) / 1000); last = t0;
   if (cur) {
