@@ -8,23 +8,26 @@ As of 2026-12-01.
 
 - **Live** at https://repartee-umber.vercel.app (Vercel builds `dist/` from `main`). A link-in-bio page is at /links. A removal-request page is at /takedown, with a GitHub issue form (GitHub Issues is enabled on the repo).
 - **The game:** five levels, eight story mini-games, pause, a sound switch and three save slots. All five levels have been blind-playtested and fixed.
-- **Music:** every record plays a synthesized loop. Style profiles (`src/data/record_styles.js`) make a loop resemble its record in style only (tempo, key, mode, swing, kit, bass type, chord instrument), never its melody, bassline, hook, vocal or samples. Six profiles are live; profiles for the rest of the catalog are in progress. Tempo and key were measured from Apple previews (`docs/research/MEASUREMENTS.md`); most key estimates are weak.
+- **Music:** every record plays a synthesized loop. Style profiles (`src/data/record_styles.js`) make a loop resemble its record in style only (tempo, key, mode, swing, kit, bass type, chord instrument), never its melody, bassline, hook, vocal or samples. All 105 records have a profile. Tempo and key were measured from Apple previews (`docs/research/MEASUREMENTS.md`); most key estimates are weak, and only keys marked `keyVerified: true` are treated as known.
 - **Hidden streaming patch** (tap code on the title logo): plays Apple's official 30-second previews. 101 of 105 records resolve.
-- **In progress:** a redesign of the menus in the style of classic adventure games; fixes from a security and code review; this documentation cleanup.
-- **Waiting on the owner:** a verdict on how the style-profiled loops sound; the real keys of Closer, Acid Tracks and Good Life if known; a phone test of the secret previews; posting the Instagram kit.
-- **Dropped:** the 8-bit/chiptune engine (the owner did not like it); the claude.ai artifacts for levels 1 and 2 (deleted).
+- **Menus:** classic adventure-game text lists on the title, pause and extras screens (CONTINUE, NEW GAME, LOAD GAME, CHAPTER SELECT, EXTRAS, OPTIONS), driven by mouse, touch, arrow keys, Enter and Escape.
+- **Security:** `vercel.json` sends a Content-Security-Policy, nosniff, a referrer policy and a permissions policy. Two independent code reviews were done and their findings fixed; `tests/csp.mjs` checks the game runs under the policy.
+- **Docs:** consolidated into `README.md`, `docs/GUIDE.md`, `docs/LATEST.md` (this file), `docs/WALKTHROUGH.md` and `docs/research/`.
+- **Tests:** `node tests/all.mjs` runs the build and every suite (about 11 minutes).
+- **Waiting on the owner:** a verdict on how the style-profiled loops sound; real keys for any records known; a phone test of the secret previews; posting the Instagram kit.
+- **Dropped:** the 8-bit/chiptune engine (the owner did not like it); the claude.ai artifacts for levels 1 and 2 (deleted); full-length streaming; a donate link (the owner cancelled it).
 
 ## Open work
 
-- [ ] **Style profiles for the rest of the catalog.** Waits on the owner's verdict on the first six records (see
-      the 2026-11-30 state below).
+- [x] **Style profiles for the rest of the catalog: done (2026-12-01).** All 105 records have a profile, built from the
+      measurements and checked by `tests/styles.mjs`. They can still be retuned after the owner listens.
 
 - [x] **Full-length streaming: dropped.** Resolving YouTube audio is not something the project will do (and scraping YouTube breaches its terms). The streaming patch stays previews-only; `stream_ids.js` and `tools/stream-ids.mjs` were deleted.
 
 Owner checks:
 
-- Listen to the six style-profile loops and give a verdict on how they sound.
-- Give the real keys of Closer, Acid Tracks and Good Life, if known.
+- Listen to the style-profile loops (all 105 now) and say which ones miss.
+- Give the real keys of any records you know; most measured keys are weak (`docs/research/MEASUREMENTS.md`).
 - Confirm the secret previews play on the phone (send the text of any "STREAM:" toast).
 - Post the Instagram kit (`marketing/instagram/`).
 
@@ -67,7 +70,7 @@ Further test scripts (run from the repo root; each takes `--page <built html>`, 
 - `tests/styles.mjs`: style-profile checks. Each styled record's loop is audible, not clipping, at the catalog bpm and silent after stop; records without a profile generate exactly the same pattern with profiles disabled.
 - `tests/sweep.mjs`: game-logic sweep. Replays each act's main walkthrough in fast mode and probes every visible hotspot and actor with every verb (plus use/give with every inventory item) after every step; reports exceptions, stuck busy states, impossible states, generic-fallback lines and dead inventory.
 - `tests/browser.mjs`: browser QA. Layout across viewports, overlays, rotation, audio lifecycle, mini-game fit, long-run stability and the streaming patch.
-- `tests/saveload.mjs`: save slots, pause and the sound switch. Save and load, the title LOAD button, pause in a room and in beat.Match, a 2.5 s pause check on every mini-game, and the shared mute state.
+- `tests/saveload.mjs`: save slots, pause and the sound switch. Save and load, the title LOAD GAME item, pause in a room and in beat.Match, a 2.5 s pause check on every mini-game, and the shared mute state.
 
 ## History
 
@@ -90,7 +93,7 @@ links to the GitHub issue form `.github/ISSUE_TEMPLATE/takedown.yml`. That form 
 repository, which only the owner can check. No personal email address is published anywhere.
 **Chiptune engine dropped (2026-11-29).** A 4-voice chiptune engine with three demo pieces was built and dropped the same
 day because the owner did not like the sound. Nothing reached main. Do not rebuild it.
-**Style profiles (in progress, 2026-11-29 to 11-30).** Style profiles drive the existing synth loop engine
+**Style profiles (2026-11-29 to 12-01).** Style profiles drive the existing synth loop engine
 (`src/core/audio.js`, `audio.recordLoop`) so each record's loop resembles the record. Data lives in
 `src/data/record_styles.js`. The first batch is six records: Mood II Swing "Closer", Hardrive "Deep Inside", Phuture
 "Acid Tracks", Donna Summer "I Feel Love", Inner City "Good Life", CeCe Peniston "Finally". This is the default
@@ -138,7 +141,7 @@ burst; keep calls spaced. The owner should play a jukebox record in a real brows
 Shift+P, auto-pause on hidden tab; freezes the loop, `RP.gnow` clock, `ptimeout` speech/wait/toast timers, the
 mini-game host's rAF/timers, suspends the AudioContext, pauses streamed `<audio>`). One mute state (`RP.setMute`,
 SND, M key, SOUND on the title and the pause overlay). Three manual save slots at `SAVE_KEY + ".slotN"`
-(`RP.saveSlot/loadSlot/slotUI`), picker from the phone menu, pause overlay and a LOAD button on the title; autosave
+(`RP.saveSlot/loadSlot/slotUI`), picker from the phone menu, pause overlay and a LOAD button on the title (now the LOAD GAME item); autosave
 and CONTINUE unchanged. Audio fixes: no resume while paused/hidden, suspend on hidden tab, ambience skips while
 suspended, long stall jumps to present, fade-stop cancels fade-in, stopAll stops loops, sfx ignored while paused.
 All mini-games route through the sfx bus (mute reaches them mid-game) and fit 844x390 with 32px touch targets.

@@ -54,9 +54,10 @@ sound included, and offers Resume, Save, Load, Sound and Quit; switching tabs pa
 turns the sound off and on anywhere, including the title. The game autosaves as you go, and you have three
 manual save slots besides.
 
-Title menu: **CONTINUE | LOAD | NEW GAME**, then **HOW TO PLAY**, **CHAPTER SELECT** (replays the levels you've
-finished), **JUKEBOX** (plays every record in the game, with its story), **MINI-GAMES** (pick a tile, see its
-card, press PLAY; best scores are kept) and **CREDITS**.
+Title menu: **CONTINUE** (when there is a save), **NEW GAME**, **LOAD GAME** (when a slot holds a game),
+**CHAPTER SELECT** (replays the levels you've finished), **EXTRAS** (**JUKEBOX**: every record in the game, with its
+story; **MINI-GAMES**: pick a tile, see its card, press PLAY, best scores are kept; **CREDITS**) and **OPTIONS**
+(**SOUND**, **HOW TO PLAY**). Arrow keys move, Enter picks, Escape goes back.
 
 ## Screenshots
 

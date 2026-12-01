@@ -7105,6 +7105,8 @@ function bindInput() {
       if (muteKey) { e.preventDefault(); setMute(!muted()); }
       // Escape backs out of the slot list, or resumes
       if (e.key === "Escape") { e.preventDefault(); const back = pauseOv && pauseOv.querySelector(".slotlist") && pauseOv.querySelector(".mi.back"); if (back) back.click(); else setPaused(false); }
+      // Up/Down move through the pause list here, because this handler stops the key before the list's own listener
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && pauseOv && navMove(pauseOv, ".mi, .slotrow", e.key)) e.preventDefault();
       return;
     }
     if (muteKey && !MG.active) { e.preventDefault(); e.stopPropagation(); setMute(!muted()); }
@@ -7253,17 +7255,21 @@ async function loadSlot(n, opts = {}) {
 RP.loadSlot = loadSlot;
 const fmtWhen = t => { try { return new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
 /* classic adventure-game menu lists: Up/Down move between the items inside root (wrapping), Enter/Space activate the focused <button> */
+// moves focus to the next or previous visible item in root; true when it moved
+function navMove(root, sel, key) {
+  const items = [...root.querySelectorAll(sel)].filter(x => !x.disabled && x.offsetParent !== null);
+  if (!items.length) return false;
+  const i = items.indexOf(document.activeElement);
+  items[key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1)].focus({ preventScroll: true });
+  return true;
+}
 function menuNav(root, sel) {
   if (root._nav) return;
   root._nav = true;
   root.addEventListener("keydown", e => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     if (e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
-    const items = [...root.querySelectorAll(sel)].filter(x => !x.disabled && x.offsetParent !== null);
-    if (!items.length) return;
-    e.preventDefault();
-    const i = items.indexOf(document.activeElement);
-    items[e.key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1)].focus({ preventScroll: true });
+    if (navMove(root, sel, e.key)) e.preventDefault();
   });
 }
 RP.menuNav = menuNav;
@@ -7991,8 +7997,8 @@ window.RP.data.recordStyles = {
     kit: { family: "nycGarage" }, bass: { type: "sub", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 0.85, density: 0.55
   },
   hardrive_deep_inside: {
-    key: "E", mode: "minor", keyVerified: true, swing: 0.06, prog: [0, 5, 6, 5],
-    note: "Early-90s deep house: a 909-style four-on-the-floor with an off-beat open hat, a warm round sub bass and organ stabs.",
+    key: "E", mode: "minor", keyVerified: false, swing: 0.06, prog: [0, 5, 6, 5],
+    note: "Key unverified: one preview measured E minor, the catalog-wide measurement B minor (not confident). Early-90s deep house: a 909-style four-on-the-floor with an off-beat open hat, a warm round sub bass and organ stabs.",
     kit: { family: "deepHouse" }, bass: { type: "sub", busy: 0.45, register: 0 }, chords: { inst: "organ", rhythm: "stabs", ext: 7 }, lead: { type: "none" }, brightness: 0.8, density: 0.5
   },
   phuture_acid_tracks: {
@@ -8011,8 +8017,8 @@ window.RP.data.recordStyles = {
     kit: { family: "pianoHouse" }, bass: { type: "pluck", busy: 0.6 }, chords: { inst: "piano", rhythm: "stabs", ext: 7 }, lead: { type: "bleeps", density: 0.3 }, brightness: 1.05, density: 0.6
   },
   cece_peniston_finally: {
-    key: "D", mode: "major", keyVerified: true, swing: 0.04, prog: [0, 4, 5, 3],
-    note: "Early-90s diva house: a 909 four-on-the-floor with off-beat open hat, an octave-bouncing synth bass and piano stabs on the off-beats.",
+    key: "D", mode: "major", keyVerified: false, swing: 0.04, prog: [0, 4, 5, 3],
+    note: "Key unverified: one preview measured D major, another B minor (the same notes, a different home note). Early-90s diva house: a 909 four-on-the-floor with off-beat open hat, an octave-bouncing synth bass and piano stabs on the off-beats.",
     kit: { family: "house909" }, bass: { type: "octave", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 1.1, density: 0.6
   },
   chic_good_times: {
@@ -28816,7 +28822,7 @@ function showTitle() {
     options() {
       // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
       const bSnd = add("", () => RP.toggleMute());
-      bSnd.dataset.muteLabel = "SOUND"; bSnd.dataset.k = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON"); bSnd.setAttribute("aria-pressed", RP.isMuted() ? "false" : "true");
+      bSnd.dataset.muteLabel = "SOUND"; bSnd.dataset.k = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON");
       add("HOW TO PLAY", b => open(b, p => { p.dataset.k = "howTo"; howTo(p); }));
       add("BACK", () => show("main", "OPTIONS")).classList.add("back");
     },
@@ -28985,6 +28991,7 @@ async function playMg(m) {
 }
 function arcade(p, at) {
   const games = RP.mg.list().sort((a, b) => (a.order || 99) - (b.order || 99));
+  if (at != null) p.dataset.lastTile = at;
   const best = bestScores(), scoreText = m => best[m.id] != null ? "BEST " + best[m.id] : "NOT PLAYED";
   p.innerHTML = ""; p.classList.add("arc");
   el("h3", { text: "MINI-GAMES" }, p);
@@ -28999,6 +29006,8 @@ function arcade(p, at) {
       el("span", { text: "LEVEL " + levelsOf(m) }, f); el("b", { text: scoreText(m) }, f);
       b.addEventListener("click", () => arcade(p, i));
     });
+    const tiles = grid.querySelectorAll(".arc-tile");
+    setTimeout(() => { const t = tiles[p.dataset.lastTile | 0] || tiles[0]; if (t) t.focus({ preventScroll: true }); }, 0);
     return;
   }
   // the card: one game, arrows to the neighbours, PLAY to start, ALL MINI-GAMES to go back to the grid

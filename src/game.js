@@ -134,7 +134,7 @@ function showTitle() {
     options() {
       // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
       const bSnd = add("", () => RP.toggleMute());
-      bSnd.dataset.muteLabel = "SOUND"; bSnd.dataset.k = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON"); bSnd.setAttribute("aria-pressed", RP.isMuted() ? "false" : "true");
+      bSnd.dataset.muteLabel = "SOUND"; bSnd.dataset.k = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON");
       add("HOW TO PLAY", b => open(b, p => { p.dataset.k = "howTo"; howTo(p); }));
       add("BACK", () => show("main", "OPTIONS")).classList.add("back");
     },
@@ -303,6 +303,7 @@ async function playMg(m) {
 }
 function arcade(p, at) {
   const games = RP.mg.list().sort((a, b) => (a.order || 99) - (b.order || 99));
+  if (at != null) p.dataset.lastTile = at;
   const best = bestScores(), scoreText = m => best[m.id] != null ? "BEST " + best[m.id] : "NOT PLAYED";
   p.innerHTML = ""; p.classList.add("arc");
   el("h3", { text: "MINI-GAMES" }, p);
@@ -317,6 +318,8 @@ function arcade(p, at) {
       el("span", { text: "LEVEL " + levelsOf(m) }, f); el("b", { text: scoreText(m) }, f);
       b.addEventListener("click", () => arcade(p, i));
     });
+    const tiles = grid.querySelectorAll(".arc-tile");
+    setTimeout(() => { const t = tiles[p.dataset.lastTile | 0] || tiles[0]; if (t) t.focus({ preventScroll: true }); }, 0);
     return;
   }
   // the card: one game, arrows to the neighbours, PLAY to start, ALL MINI-GAMES to go back to the grid

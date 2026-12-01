@@ -1149,6 +1149,8 @@ function bindInput() {
       if (muteKey) { e.preventDefault(); setMute(!muted()); }
       // Escape backs out of the slot list, or resumes
       if (e.key === "Escape") { e.preventDefault(); const back = pauseOv && pauseOv.querySelector(".slotlist") && pauseOv.querySelector(".mi.back"); if (back) back.click(); else setPaused(false); }
+      // Up/Down move through the pause list here, because this handler stops the key before the list's own listener
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && pauseOv && navMove(pauseOv, ".mi, .slotrow", e.key)) e.preventDefault();
       return;
     }
     if (muteKey && !MG.active) { e.preventDefault(); e.stopPropagation(); setMute(!muted()); }
@@ -1297,17 +1299,21 @@ async function loadSlot(n, opts = {}) {
 RP.loadSlot = loadSlot;
 const fmtWhen = t => { try { return new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
 /* classic adventure-game menu lists: Up/Down move between the items inside root (wrapping), Enter/Space activate the focused <button> */
+// moves focus to the next or previous visible item in root; true when it moved
+function navMove(root, sel, key) {
+  const items = [...root.querySelectorAll(sel)].filter(x => !x.disabled && x.offsetParent !== null);
+  if (!items.length) return false;
+  const i = items.indexOf(document.activeElement);
+  items[key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1)].focus({ preventScroll: true });
+  return true;
+}
 function menuNav(root, sel) {
   if (root._nav) return;
   root._nav = true;
   root.addEventListener("keydown", e => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     if (e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
-    const items = [...root.querySelectorAll(sel)].filter(x => !x.disabled && x.offsetParent !== null);
-    if (!items.length) return;
-    e.preventDefault();
-    const i = items.indexOf(document.activeElement);
-    items[e.key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1)].focus({ preventScroll: true });
+    if (navMove(root, sel, e.key)) e.preventDefault();
   });
 }
 RP.menuNav = menuNav;

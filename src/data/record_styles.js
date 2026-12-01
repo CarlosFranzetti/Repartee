@@ -17,8 +17,8 @@ window.RP.data.recordStyles = {
     kit: { family: "nycGarage" }, bass: { type: "sub", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 0.85, density: 0.55
   },
   hardrive_deep_inside: {
-    key: "E", mode: "minor", keyVerified: true, swing: 0.06, prog: [0, 5, 6, 5],
-    note: "Early-90s deep house: a 909-style four-on-the-floor with an off-beat open hat, a warm round sub bass and organ stabs.",
+    key: "E", mode: "minor", keyVerified: false, swing: 0.06, prog: [0, 5, 6, 5],
+    note: "Key unverified: one preview measured E minor, the catalog-wide measurement B minor (not confident). Early-90s deep house: a 909-style four-on-the-floor with an off-beat open hat, a warm round sub bass and organ stabs.",
     kit: { family: "deepHouse" }, bass: { type: "sub", busy: 0.45, register: 0 }, chords: { inst: "organ", rhythm: "stabs", ext: 7 }, lead: { type: "none" }, brightness: 0.8, density: 0.5
   },
   phuture_acid_tracks: {
@@ -37,8 +37,8 @@ window.RP.data.recordStyles = {
     kit: { family: "pianoHouse" }, bass: { type: "pluck", busy: 0.6 }, chords: { inst: "piano", rhythm: "stabs", ext: 7 }, lead: { type: "bleeps", density: 0.3 }, brightness: 1.05, density: 0.6
   },
   cece_peniston_finally: {
-    key: "D", mode: "major", keyVerified: true, swing: 0.04, prog: [0, 4, 5, 3],
-    note: "Early-90s diva house: a 909 four-on-the-floor with off-beat open hat, an octave-bouncing synth bass and piano stabs on the off-beats.",
+    key: "D", mode: "major", keyVerified: false, swing: 0.04, prog: [0, 4, 5, 3],
+    note: "Key unverified: one preview measured D major, another B minor (the same notes, a different home note). Early-90s diva house: a 909 four-on-the-floor with off-beat open hat, an octave-bouncing synth bass and piano stabs on the off-beats.",
     kit: { family: "house909" }, bass: { type: "octave", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 1.1, density: 0.6
   },
   chic_good_times: {
