@@ -84,35 +84,70 @@ function showTitle() {
   const tl = el("p", { cls: "tagline" }, box);
   el("span", { text: "From broke-ass bedroom DJ to festival headliner." }, tl); el("span", { text: "One questionable decision at a time." }, tl);
   if (DEMO && !pageOpen(DEMO.level)) { lockedPage(box); return; }
-  const menu = el("div", { cls: "menu" }, box);
-  const panel = el("div", { cls: "panelbox", hidden: "" }, box);
+  // classic adventure-game menu: one centred list of text lines. EXTRAS and OPTIONS open sub-lists in place of it; panels replace it too, each with BACK.
+  const menu = el("div", { cls: "menu", role: "group", "aria-label": "Main menu" }, box);
+  const pw = el("div", { cls: "panelwrap", hidden: "" }, box);
+  const panel = el("div", { cls: "panelbox", hidden: "" }, pw);
+  const backBtn = el("button", { type: "button", cls: "mi back", text: "BACK" }, pw);
   const go = fn => () => { RP.audio.ctx(); fn(); };
-  const add = (label, fn) => { const b = el("button", { type: "button", text: label }, menu); b.addEventListener("click", go(fn)); return b; };
-  // CONTINUE | NEW GAME as one split button; CONTINUE stays in place, greyed, until there is a save
-  const split = el("div", { cls: "split", role: "group", "aria-label": "Play" }, menu);
-  const saved = RP.hasSave();
-  const bCont = el("button", { type: "button", cls: "cont", text: "CONTINUE" }, split);
-  if (saved) bCont.addEventListener("click", go(async () => { closeTitle(); if (!(await RP.loadSave())) { showTitle(); } }));
-  else { bCont.disabled = true; bCont.title = "No saved game yet"; }
-  // LOAD: the three manual save slots (RP.slotUI in the panel below); greyed until one of them holds a game
-  const bLoad = el("button", { type: "button", cls: "load", text: "LOAD" }, split);
-  if (RP.hasSlots()) bLoad.addEventListener("click", go(() => loadPanel(panel)));
-  else { bLoad.disabled = true; bLoad.title = "No saved games yet (save from MENU or the pause screen)"; }
-  const bNew = el("button", { type: "button", cls: "new", text: DEMO ? "PLAY LEVEL " + DEMO.level : "NEW GAME" }, split);
-  bNew.addEventListener("click", go(() => newGame(panel)));
-  const first = [saved ? bCont : bNew];
-  add("HOW TO PLAY", () => toggle(panel, howTo));
+  let cur = "main", from = null;   // the list on show, and the list + item a panel was opened from
+  const add = (label, fn) => { const b = el("button", { type: "button", cls: "mi", text: label }, menu); b.dataset.k = label; b.addEventListener("click", go(() => fn(b))); return b; };
   const hasChapters = !DEMO && Object.keys(RP.acts).length > 1;
-  if (hasChapters) add("CHAPTER SELECT", () => { chapters(panel); themeSync(2000); });
-  add("JUKEBOX", () => toggle(panel, jukebox));
-  add("MINI-GAMES", () => toggle(panel, arcade));
-  add("CREDITS", () => toggle(panel, credits));
-  // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
-  const bSnd = add("", () => RP.toggleMute());
-  bSnd.dataset.muteLabel = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON");
+  const saved = RP.hasSave();
+  const closePanel = () => { stopPreview(); panel.hidden = true; pw.hidden = true; box.classList.remove("inpanel"); };
+  const show = (name, focusKey) => {
+    closePanel(); cur = name; menu.hidden = false; menu.innerHTML = "";
+    menu.setAttribute("aria-label", { main: "Main menu", extras: "Extras", options: "Options" }[name]);
+    LISTS[name]();
+    const items = [...menu.querySelectorAll(".mi")];
+    const f = items.find(x => x.dataset.k === focusKey) || items[0];
+    setTimeout(() => f && f.focus({ preventScroll: true }), 30);
+    themeSync(2000);
+  };
+  const back = () => { const f = from || { list: "main" }; show(f.list, f.key); };
+  // a panel: fill it, hide the list, remember where BACK goes
+  const open = (opener, prep) => {
+    from = { list: cur, key: opener && opener.dataset.k };
+    stopPreview(); panel.onkeydown = null;
+    panel.innerHTML = ""; panel.className = "panelbox"; delete panel.dataset.k;
+    prep(panel);
+    menu.hidden = true; panel.hidden = false; pw.hidden = false; box.classList.add("inpanel");
+    themeSync(2000);
+    setTimeout(() => { if (!pw.hidden && !pw.contains(document.activeElement)) (panel.querySelector("input, button") || backBtn).focus({ preventScroll: true }); }, 60);
+  };
+  backBtn.addEventListener("click", back);
+  const LISTS = {
+    main() {
+      if (saved) add("CONTINUE", async () => { closeTitle(); if (!(await RP.loadSave())) { showTitle(); } });
+      add(DEMO ? "PLAY LEVEL " + DEMO.level : "NEW GAME", b => open(b, p => newGame(p)));
+      if (RP.hasSlots()) add("LOAD GAME", b => open(b, p => loadPanel(p, back)));
+      if (hasChapters) add("CHAPTER SELECT", b => open(b, p => chapters(p)));
+      add("EXTRAS", () => show("extras"));
+      add("OPTIONS", () => show("options"));
+    },
+    extras() {
+      add("JUKEBOX", b => open(b, p => { p.dataset.k = "jukebox"; jukebox(p); }));
+      add("MINI-GAMES", b => open(b, p => { p.dataset.k = "arcade"; arcade(p); }));
+      add("CREDITS", b => open(b, p => { p.dataset.k = "credits"; credits(p); }));
+      add("BACK", () => show("main", "EXTRAS")).classList.add("back");
+    },
+    options() {
+      // the same sound switch as the in-game SND button, the pause screen and the M key (RP.setMute); labels follow it
+      const bSnd = add("", () => RP.toggleMute());
+      bSnd.dataset.muteLabel = "SOUND"; bSnd.dataset.k = "SOUND"; bSnd.textContent = "SOUND " + (RP.isMuted() ? "OFF" : "ON"); bSnd.setAttribute("aria-pressed", RP.isMuted() ? "false" : "true");
+      add("HOW TO PLAY", b => open(b, p => { p.dataset.k = "howTo"; howTo(p); }));
+      add("BACK", () => show("main", "OPTIONS")).classList.add("back");
+    },
+  };
+  RP.menuNav(menu, ".mi");
+  // Escape goes back: out of a panel, or out of a sub-list
+  ov.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    if (!pw.hidden) { e.preventDefault(); back(); } else if (cur !== "main") { e.preventDefault(); show("main", cur.toUpperCase()); }
+  });
+  show("main");
   if (DEMO) el("p", { cls: "small", text: "Level " + DEMO.level + " of " + DEMO.names.length + ": " + DEMO.names[DEMO.level - 1] }, box);
   if (SITE && !hasChapters) levelNav(box); // the full game keeps these links inside CHAPTER SELECT
-  setTimeout(() => first[0] && first[0].focus({ preventScroll: true }), 50);
   // the title theme starts on the first click or key (browsers won't play sound before that)
   themeOn = false;
   const wake = () => { themeOn = true; themeSync(0); };
@@ -142,19 +177,15 @@ function lockedPage(box) {
   link(DEMO.full, "PLAY THE FULL GAME", row, "btn primary").style.textDecoration = "none";
   levelNav(box);
 }
-function loadPanel(panel) {
-  stopPreview();
-  if (!panel.hidden && panel.dataset.k === "load") { panel.hidden = true; themeSync(2000); return; }
-  panel.innerHTML = ""; panel.className = "panelbox slotbox-t"; panel.dataset.k = "load"; panel.hidden = false;
+function loadPanel(panel, back) {
+  panel.className = "panelbox slotbox-t"; panel.dataset.k = "load";
   RP.slotUI(panel, "load", async n => {
-    if (!n) { panel.hidden = true; themeSync(2000); return; }
+    if (!n) { back(); return; }
     closeTitle();
     if (!(await RP.loadSlot(n))) showTitle();
   });
-  themeSync(2000);
 }
 function closeTitle() { themeOn = false; clearTimeout(themeTimer); themeTimer = 0; RP.audio.titleTheme.stop(0.5); stopPreview(); if (titleEl) { titleEl.remove(); titleEl = null; } RP.hideGame(false); RP.layout(); }
-function toggle(panel, fill) { stopPreview(); if (!panel.hidden && panel.dataset.k === fill.name) { panel.hidden = true; themeSync(2000); return; } panel.innerHTML = ""; panel.className = "panelbox"; panel.dataset.k = fill.name; fill(panel); panel.hidden = false; themeSync(2000); }
 /* JUKEBOX: every record in the game, with a loop in its style (RP.audio.recordLoop) */
 let preview = null, previewId = null;
 function stopPreview() { if (preview) { try { preview.stop(); } catch (e) { /* already stopped */ } } preview = null; previewId = null; }
@@ -221,7 +252,7 @@ function credits(p) {
   el("p", { text: n + " real records in the catalog." }, p);
 }
 async function newGame(panel) {
-  panel.innerHTML = ""; panel.hidden = false; panel.dataset.k = "new";
+  panel.dataset.k = "new";
   el("p", { text: "What's your DJ name? (Promoters will spell it wrong anyway.)" }, panel);
   const row = el("div", { cls: "namebox" }, panel);
   const inp = el("input", { type: "text", maxlength: "16", value: store.get("reparte.name") || "", placeholder: "DJ NAME", "aria-label": "DJ name" }, row);
@@ -239,7 +270,7 @@ async function newGame(panel) {
   setTimeout(() => inp.focus(), 30);
 }
 function chapters(panel) {
-  panel.innerHTML = ""; panel.hidden = false; panel.dataset.k = "ch";
+  panel.dataset.k = "ch";
   const done = finishedLevels();
   el("p", { text: done.length ? "Replay any level you've finished, with a sensible starting setup." : "Nothing to replay yet. Finish a level in the story and it opens up here." }, panel);
   const list = el("div", { cls: "chapters" }, panel);

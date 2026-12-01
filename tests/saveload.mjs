@@ -70,9 +70,9 @@ const errorsOf = p => { const errors = []; p.on("pageerror", e => errors.push("p
   // 2: reload; title buttons; LOAD from the title
   await p.reload();
   await p.waitForTimeout(500);
-  const t = await p.evaluate(() => ({ cont: !document.querySelector("#title .split .cont").disabled, load: !document.querySelector("#title .split .load").disabled }));
-  check(t.cont && t.load, "title after reload: CONTINUE and LOAD enabled", JSON.stringify(t));
-  await p.click("#title .split .load");
+  const t = await p.evaluate(() => ({ cont: [...document.querySelectorAll("#title .menu .mi")].some(b => b.textContent === "CONTINUE"), load: [...document.querySelectorAll("#title .menu .mi")].some(b => b.textContent === "LOAD GAME") }));
+  check(t.cont && t.load, "title after reload: CONTINUE and LOAD GAME listed", JSON.stringify(t));
+  await p.click("#title .menu .mi:text-is(\"LOAD GAME\")");
   await p.waitForTimeout(150);
   const rows = await p.$$eval("#title .slotrow", bs => bs.map(b => ({ dis: b.disabled, text: b.textContent })));
   check(rows.length === 3 && rows[1].dis === false && rows[0].dis && rows[2].dis, "title LOAD lists 3 slots, only slot 2 pickable", rows.map(x => x.text).join(" | "));
@@ -137,7 +137,7 @@ const errorsOf = p => { const errors = []; p.on("pageerror", e => errors.push("p
   await p.click("#sentence .pauseBtn");
   await p.waitForTimeout(100);
   const d = await p.evaluate(() => window.RP.paused);
-  await p.click(".pausemenu .btn.primary");
+  await p.click(".pausemenu .mi.primary");
   await p.waitForTimeout(100);
   const d2 = await p.evaluate(() => window.RP.paused);
   check(d && !d2, "PAUSE button pauses, RESUME resumes");
@@ -160,16 +160,16 @@ const errorsOf = p => { const errors = []; p.on("pageerror", e => errors.push("p
   check(!!hb, "beat.Match: PAUSE button in the mini-game header");
   if (hb) await hb.click(); else await p.keyboard.press("Shift+P");
   await p.waitForTimeout(100);
-  const top = await p.evaluate(() => { const o = document.querySelector(".overlay.pause"); if (!o) return null; const b = o.querySelector(".btn.primary").getBoundingClientRect(); const at = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { onTop: o.contains(at), z: getComputedStyle(o).zIndex }; });
+  const top = await p.evaluate(() => { const o = document.querySelector(".overlay.pause"); if (!o) return null; const b = o.querySelector(".mi.primary").getBoundingClientRect(); const at = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { onTop: o.contains(at), z: getComputedStyle(o).zIndex }; });
   check(top && top.onTop, "beat.Match: PAUSED overlay sits above the mini-game", JSON.stringify(top));
   const g2 = await grab();
-  const ac2 = await p.evaluate(() => ({ paused: window.RP.paused, ctx: window.RP.audio.ctx().state, save: document.querySelector(".pausemenu .btn:nth-child(2)").disabled }));
+  const ac2 = await p.evaluate(() => ({ paused: window.RP.paused, ctx: window.RP.audio.ctx().state, save: document.querySelector(".pausemenu .mi:nth-child(2)").getAttribute("aria-disabled") === "true" }));
   await p.waitForTimeout(500);
   const g3 = await grab();
   check(ac2.paused && ac2.ctx === "suspended", "beat.Match: paused, AudioContext suspended", ac2.ctx);
   check(g2.cv === g3.cv && g2.timer === g3.timer, "beat.Match: platters, grid and timer stand still for 500 ms");
   check(ac2.save, "beat.Match: SAVE disabled while a mini-game runs");
-  await p.click(".overlay.pause .btn.primary");   // RESUME returns to the mini-game
+  await p.click(".overlay.pause .mi.primary");   // RESUME returns to the mini-game
   await p.waitForTimeout(400);
   const g4 = await grab();
   const ac4 = await p.evaluate(() => ({ paused: window.RP.paused, ctx: window.RP.audio.ctx().state }));
@@ -298,12 +298,14 @@ const errorsOf = p => { const errors = []; p.on("pageerror", e => errors.push("p
   const errors = errorsOf(p);
   await p.goto("file://" + page);
   await p.waitForTimeout(300);
-  const l0 = await p.evaluate(() => [...document.querySelectorAll("#title .menu > button")].map(b => b.textContent).find(t => /^SOUND/.test(t)));
-  await p.evaluate(() => [...document.querySelectorAll("#title .menu > button")].find(b => /^SOUND/.test(b.textContent)).click());
-  const l1 = await p.evaluate(() => ({ lab: [...document.querySelectorAll("#title .menu > button")].map(b => b.textContent).find(t => /^SOUND/.test(t)), muted: window.RP.audio.muted, stored: localStorage.getItem("reparte.muted") }));
+  await p.evaluate(() => [...document.querySelectorAll("#title .menu .mi")].find(b => b.textContent === "OPTIONS").click());
+  const l0 = await p.evaluate(() => [...document.querySelectorAll("#title .menu .mi")].map(b => b.textContent).find(t => /^SOUND/.test(t)));
+  await p.evaluate(() => [...document.querySelectorAll("#title .menu .mi")].find(b => /^SOUND/.test(b.textContent)).click());
+  const l1 = await p.evaluate(() => ({ lab: [...document.querySelectorAll("#title .menu .mi")].map(b => b.textContent).find(t => /^SOUND/.test(t)), muted: window.RP.audio.muted, stored: localStorage.getItem("reparte.muted") }));
   check(l0 === "SOUND ON" && l1.lab === "SOUND OFF" && l1.muted && l1.stored === "true", "title SOUND button toggles the shared mute", JSON.stringify(l1));
   await p.reload(); await p.waitForTimeout(300);
-  const l2 = await p.evaluate(() => ({ lab: [...document.querySelectorAll("#title .menu > button")].map(b => b.textContent).find(t => /^SOUND/.test(t)), muted: window.RP.audio.muted }));
+  await p.evaluate(() => [...document.querySelectorAll("#title .menu .mi")].find(b => b.textContent === "OPTIONS").click());
+  const l2 = await p.evaluate(() => ({ lab: [...document.querySelectorAll("#title .menu .mi")].map(b => b.textContent).find(t => /^SOUND/.test(t)), muted: window.RP.audio.muted }));
   check(l2.lab === "SOUND OFF" && l2.muted, "mute persists across a reload", JSON.stringify(l2));
   check(!errors.length, "no page errors (title)", errors.slice(0, 5).join(" | "));
   await ctx.close();

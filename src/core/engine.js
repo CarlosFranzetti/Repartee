@@ -1148,7 +1148,7 @@ function bindInput() {
       e.stopPropagation();
       if (muteKey) { e.preventDefault(); setMute(!muted()); }
       // Escape backs out of the slot list, or resumes
-      if (e.key === "Escape") { e.preventDefault(); const back = pauseOv && pauseOv.querySelector(".slotlist") && pauseOv.querySelector(".erow .btn"); if (back) back.click(); else setPaused(false); }
+      if (e.key === "Escape") { e.preventDefault(); const back = pauseOv && pauseOv.querySelector(".slotlist") && pauseOv.querySelector(".mi.back"); if (back) back.click(); else setPaused(false); }
       return;
     }
     if (muteKey && !MG.active) { e.preventDefault(); e.stopPropagation(); setMute(!muted()); }
@@ -1162,6 +1162,7 @@ function bindInput() {
     // never steal keys from a text box (the DJ-name field): H used to vanish from typed names
     const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (typing) return;
+    if (!gameShown() || document.getElementById("title")) return;   // on the title the keys belong to its menu (Tab must move focus)
     if (!busy && !e.ctrlKey && !e.metaKey && !e.altKey && dom.overlays.childElementCount === 0 && (e.key === "h" || e.key === "H" || e.key === "Tab")) { e.preventDefault(); revealHotspots(); return; }
     if (!busy && !e.ctrlKey && !e.metaKey && !e.altKey && dom.overlays.childElementCount === 0) {
       const map = { l: "look", p: "pickup", u: "use", o: "open", t: "talk", s: "push", c: "close", g: "give", y: "pull" };
@@ -1289,7 +1290,22 @@ async function loadSlot(n, opts = {}) {
 }
 RP.loadSlot = loadSlot;
 const fmtWhen = t => { try { return new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
-/* the slot list, drawn into any box (the in-game picker, the pause overlay, the title panel). done(n | null) */
+/* classic adventure-game menu lists: Up/Down move between the items inside root (wrapping), Enter/Space activate the focused <button> */
+function menuNav(root, sel) {
+  if (root._nav) return;
+  root._nav = true;
+  root.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    if (e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
+    const items = [...root.querySelectorAll(sel)].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!items.length) return;
+    e.preventDefault();
+    const i = items.indexOf(document.activeElement);
+    items[e.key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1)].focus({ preventScroll: true });
+  });
+}
+RP.menuNav = menuNav;
+/* the slot list, drawn into any box (the in-game picker, the pause overlay, the title panel), as plain text lines. done(n | null) */
 function slotUI(box, mode, done) {
   box.innerHTML = "";
   el("h2", { text: mode === "save" ? "SAVE GAME" : "LOAD GAME" }, box);
@@ -1305,10 +1321,10 @@ function slotUI(box, mode, done) {
     if (!first) first = bt;
     bt.addEventListener("click", () => done(x.n));
   });
-  const row = el("div", { cls: "erow" }, box);
-  const back = el("button", { cls: "btn", type: "button", text: "BACK" }, row);
+  const back = el("button", { cls: "mi back", type: "button", text: "BACK" }, box);
   back.addEventListener("click", () => done(null));
-  box.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); } });
+  box.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); } };
+  menuNav(box, ".slotrow, .mi");
   setTimeout(() => (first || back).focus({ preventScroll: true }), 30);
 }
 RP.slotUI = slotUI;
@@ -1356,24 +1372,26 @@ function showPause() {
   if (pauseOv) pauseOv.remove();
   const ov = pauseOv = overlay("pause");
   const box = el("div", { cls: "cratebox pausebox", role: "dialog", "aria-label": "Paused" }, ov);
+  menuNav(box, ".mi, .slotrow");
   const main = () => {
-    box.innerHTML = "";
+    box.innerHTML = ""; box.onkeydown = null;
     el("h2", { text: "PAUSED" }, box);
     const col = el("div", { cls: "pausemenu" }, box);
-    const b = (text, fn, cls) => { const x = el("button", { cls: "btn" + (cls ? " " + cls : ""), type: "button", text }, col); x.addEventListener("click", fn); return x; };
+    const lock = busy || MG.active;
+    // an unavailable item stays in the list, dimmed (aria-disabled); activating it only explains why
+    const b = (text, fn, cls, why) => {
+      const x = el("button", { cls: "mi" + (cls ? " " + cls : ""), type: "button", text }, col);
+      if (why) { x.setAttribute("aria-disabled", "true"); x.title = why; }
+      x.addEventListener("click", () => { if (why) { note.textContent = why; toast(why); } else fn(); });
+      return x;
+    };
     const res = b("RESUME", () => setPaused(false), "primary");
-    const sv = b("SAVE GAME", () => slotUI(box, "save", n => { if (n) saveSlot(n, false); main(); }));
-    if (busy || MG.active) { sv.disabled = true; sv.title = "You can save once this scene or mini-game is over"; }
-    const ld = b("LOAD GAME", () => {
-      if (busy || MG.active) { note.textContent = "Finish this first."; toast("Finish this first"); return; }
-      slotUI(box, "load", n => { if (n) loadSlot(n); else main(); });
-    });
-    if (!RP.hasSlots()) { ld.disabled = true; ld.title = "No saved games yet"; }
+    b("SAVE GAME", () => slotUI(box, "save", n => { if (n) saveSlot(n, false); main(); }), "", lock ? "You can save once this scene or mini-game is over" : "");
+    b("LOAD GAME", () => slotUI(box, "load", n => { if (n) loadSlot(n); else main(); }), "", lock ? "Finish this first" : !RP.hasSlots() ? "No saved games yet" : "");
     const snd = b("", () => setMute(!muted()));
     snd.dataset.muteLabel = "SOUND"; muteLabels();
-    const q = b("QUIT TO TITLE", () => { setPaused(false); save(); if (RP.onQuit) RP.onQuit(); });
-    if (busy || MG.active) { q.disabled = true; q.title = "You can quit once this scene or mini-game is over"; }
-    const note = el("p", { cls: "slotnote", text: busy || MG.active ? "Saving and quitting wait until this scene is over." : "Pause / Shift+P to resume. M toggles sound." }, box);
+    b("QUIT TO TITLE", () => { setPaused(false); save(); if (RP.onQuit) RP.onQuit(); }, "", lock ? "You can quit once this scene or mini-game is over" : "");
+    const note = el("p", { cls: "slotnote", role: "status", text: lock ? "Saving and quitting wait until this scene is over." : "Pause / Shift+P to resume. M toggles sound." }, box);
     setTimeout(() => res.focus({ preventScroll: true }), 30);
   };
   main();
