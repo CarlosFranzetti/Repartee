@@ -40,6 +40,501 @@ window.RP.data.recordStyles = {
     key: "D", mode: "major", keyVerified: true, swing: 0.04, prog: [0, 4, 5, 3],
     note: "Early-90s diva house: a 909 four-on-the-floor with off-beat open hat, an octave-bouncing synth bass and piano stabs on the off-beats.",
     kit: { family: "house909" }, bass: { type: "octave", busy: 0.5 }, chords: { inst: "piano", rhythm: "offbeat", ext: 7 }, lead: { type: "none" }, brightness: 1.1, density: 0.6
+  },
+  chic_good_times: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,0,5,6],
+    note: "Live-band disco groove: straight four-on-the-floor with an off-beat open hat, a bouncing plucked bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","kick":{"vol":0.8,"f0":120,"f1":50,"dec":0.24}}, bass: {"type":"pluck","busy":0.65}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.95, density: 0.6
+  },
+  sylvester_you_make_me_feel_mighty_real: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.04, prog: [0,4,5,3],
+    note: "Hi-NRG-leaning disco: machine-tight 4/4, octave-bouncing bass, off-beat piano stabs and the odd synth bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","c":"....x.......x...","sn":""}, bass: {"type":"octave","busy":0.75}, chords: {"inst":"piano","rhythm":"offbeat","ext":7}, lead: {"type":"bleeps","density":0.25}, brightness: 1.1, density: 0.75
+  },
+  loleatta_holloway_love_sensation: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.05, prog: [0,5,2,6],
+    note: "Big-room disco: dry 4/4 with snare on 2 and 4, an octave-pulse bass and a wide sustained string bed. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"..x...x...x...x."}, bass: {"type":"octave","busy":0.55}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.65
+  },
+  gwen_guthrie_padlock: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.1, prog: [0,3,0,4],
+    note: "Early-80s boogie: a syncopated kick, claps on 2 and 4, a plucked synth-funk bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","k":"x.....x...x.....","c":"....x.......x...","h":"x.x.x.x.x.x.x.x.","sh":""}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.9, density: 0.5
+  },
+  peech_boys_dont_make_me_wait: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,3,6,2],
+    note: "Paradise-Garage-era New York dance: sparse machine groove, a deep sub bass, spaced pad stabs and a few synth bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","kick":{"vol":0.9,"f0":130,"f1":42,"dec":0.38}}, bass: {"type":"sub","busy":0.4,"vol":0.36}, chords: {"inst":"pad","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"bleeps","density":0.2}, brightness: 0.9, density: 0.45
+  },
+  taana_gardner_heartbeat: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,6,5,6],
+    note: "Slow, heavy-bottomed NY boogie-disco: even hats, a round sub bass and sparse electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.85, density: 0.4
+  },
+  loose_joints_is_it_all_over_my_face: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,5,2,6],
+    note: "Percussive loft disco: 4/4 with congas, a plucked bass and loose organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","conga":"x..x..x...x.x...","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.5}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 0.9, density: 0.55
+  },
+  class_action_weekend: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,6,5,6],
+    note: "Early-80s garage: shuffled hats, a rolling sub bass and off-beat piano stabs with the odd bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","h":"o.x.o.x.o.x.o.x."}, bass: {"type":"sub","busy":0.55,"vol":0.34}, chords: {"inst":"piano","rhythm":"offbeat","ext":7}, lead: {"type":"bleeps","density":0.2}, brightness: 0.95, density: 0.6
+  },
+  double_exposure_ten_percent: {
+    key: "G", mode: "major", keyVerified: true, swing: 0.05, prog: [0,4,5,3],
+    note: "Philly-style disco: live-feel 4/4 with off-beat open hat, octave bass and a sustained string bed. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","kick":{"vol":0.85,"f0":125,"f1":50,"dec":0.26}}, bass: {"type":"octave","busy":0.5}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  d_train_youre_the_one_for_me: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.06, prog: [0,5,2,6],
+    note: "Synth boogie: tight machine kit, a bouncing synth bass, off-beat electric piano and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x...x...x...x...","c":"....x.......x...","sn":"","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"pluck","busy":0.7}, chords: {"inst":"epiano","rhythm":"offbeat","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.1, density: 0.65
+  },
+  sharon_redd_can_you_handle_it: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.04, prog: [0,5,3,4],
+    note: "Late-disco dance floor: 4/4 with an off-beat open hat, octave bass, piano stabs and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.6}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1.05, density: 0.7
+  },
+  dinosaur_l_go_bang: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.05, prog: [0,3,6,2],
+    note: "Avant-disco: a loose, spare 4/4 under a deep sub, a sustained pad and the odd bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"..x...x...x...x.","sh":"","o":""}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.8, density: 0.4
+  },
+  strafe_set_it_off: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Electro-boogie: a hard machine kit, an unbroken sequencer bass, no chords and a few synth bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x...x...x...x...","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.3}, brightness: 1, density: 0.6
+  },
+  garys_gang_keep_on_dancin: {
+    key: "E", mode: "major", keyVerified: false, swing: 0.08, prog: [0,3,0,4],
+    note: "Late-70s disco-funk: 4/4 with busy hats, a plucked bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 0.95, density: 0.6
+  },
+  cheryl_lynn_cheryl_lynn: {
+    key: "D", mode: "major", keyVerified: false, swing: 0.05, prog: [0,5,3,4],
+    note: "Late-70s disco: 4/4 with snare on 2 and 4, octave bass and piano stabs. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"discoMachine"}, bass: {"type":"octave","busy":0.5}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  masters_at_work_blood_vibes_the_ha_dance: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Percussive New York house: raw 909 4/4 with congas, a saw bass and sparse organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","conga":"x..x..x...x.x...","h":"..x...x...x...x.","o":""}, bass: {"type":"saw","busy":0.35}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.65
+  },
+  bucketheads_the_bomb: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Filter-disco house: big 909 4/4 with open hats, an octave-bounce bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","kick":{"vol":1,"f0":155,"f1":46,"dec":0.3}}, bass: {"type":"octave","busy":0.7}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.15, density: 0.75
+  },
+  maw_feat_india_to_be_in_love: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,6,5,6],
+    note: "Late-90s New York vocal house: shuffled kit, a deep sub bass, off-beat electric piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","h":"..x...x...x...x."}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"epiano","rhythm":"offbeat","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.55
+  },
+  nuyorican_soul_runaway: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.07, prog: [0,5,2,6],
+    note: "Latin-tinged house: deep-house kit with congas, a rolling sub bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","conga":"x..x..x...x.x...","o":""}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.9, density: 0.55
+  },
+  kerri_chandler_atmosphere_ep_vol_1: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.06, prog: [0,3,6,2],
+    note: "Jersey deep house: a soft 909 kit, a warm sub bass and a lush sustained pad. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","o":""}, bass: {"type":"sub","busy":0.4}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.1}, brightness: 0.75, density: 0.4
+  },
+  kerri_chandler_the_mood_ep: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.09, prog: [0,6,5,6],
+    note: "Smooth Jersey house: shuffly shaker kit, a soft plucked bass and off-beat electric piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","sh":"xxxxxxxxxxxxxxxx"}, bass: {"type":"pluck","busy":0.35}, chords: {"inst":"epiano","rhythm":"offbeat","ext":9}, lead: {"type":"none"}, brightness: 0.8, density: 0.45
+  },
+  todd_terry_project_weekend: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Late-80s New York house: hard 909 4/4 with a rim, a saw bass, organ stabs and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","rim":"...x.......x..x."}, bass: {"type":"saw","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.1, density: 0.75
+  },
+  royal_house_can_you_party: {
+    key: "B", mode: "major", keyVerified: false, swing: 0.04, prog: [0,3,0,4],
+    note: "Late-80s Chicago-to-New York house: 909 4/4 with 8th hats, plucked bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.65}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.65
+  },
+  black_riot_a_day_in_the_life: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,6,5,6],
+    note: "Late-80s New York house: raw 909 kit, a saw bass, a sustained string bed and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw"}, bass: {"type":"saw","busy":0.55}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.4}, brightness: 1, density: 0.65
+  },
+  barbara_tucker_beautiful_people: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.06, prog: [0,5,3,4],
+    note: "90s gospel-tinged house: piano-house kit, an organ-style bass and off-beat piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"pianoHouse"}, bass: {"type":"organ","busy":0.55}, chords: {"inst":"piano","rhythm":"offbeat","ext":9}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  reel_2_real_i_like_to_move_it: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Ragga-house dance pop: hard 909 4/4, 16th octave bass, organ stabs and bright bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"octave","busy":0.8}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.5}, brightness: 1.15, density: 0.85
+  },
+  ultra_nate_free: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,5,2,6],
+    note: "Late-90s diva house: 909 4/4 with open hats, a saw bass and a sustained string bed. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.5}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.65
+  },
+  armand_van_helden_you_dont_know_me: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.02, prog: [0,4,5,3],
+    note: "Late-90s filter-house: a driving 909 kit with shaker, a busy saw bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","sh":"xxxxxxxxxxxxxxxx"}, bass: {"type":"saw","busy":0.75}, chords: {"inst":"piano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 1.2, density: 0.8
+  },
+  david_morales_presents_the_face_needin_u: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,6,5,6],
+    note: "Peak-time New York vocal house: 909 4/4 with congas, a plucked bass, organ stabs and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","conga":"x..x..x...x.x..."}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1.05, density: 0.75
+  },
+  everything_but_the_girl_missing: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0.04, prog: [0,3,6,2],
+    note: "Mid-90s deep vocal house: soft 909 kit, a rolling sub bass, sustained strings and a few bleeps. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","h":"..x...x...x...x."}, bass: {"type":"sub","busy":0.5,"vol":0.34}, chords: {"inst":"strings","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.5
+  },
+  francois_k_fk_ep: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.05, prog: [0,0,5,6],
+    note: "Dub-house: a spare kit with open hat, a deep sub bass and spaced electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"..x.......x.....","o":"..x...x...x...x."}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"epiano","rhythm":"x.....x.........","ext":9}, lead: {"type":"none"}, brightness: 0.7, density: 0.4
+  },
+  mr_fingers_washing_machine_can_you_feel_it: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,3,6,2],
+    note: "Chicago deep house: a plain drum-machine 4/4, a soft plucked bass, a pad and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"x.x.x.x.x.x.x.x.","sh":""}, bass: {"type":"pluck","busy":0.3}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.35}, brightness: 0.85, density: 0.45
+  },
+  marshall_jefferson_move_your_body: {
+    key: "A", mode: "major", keyVerified: false, swing: 0.04, prog: [0,4,5,3],
+    note: "Piano house: an open-hat 4/4 kit, an octave-bounce bass and bright piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"pianoHouse","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.5}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.65
+  },
+  adonis_no_way_back: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,5,2,6],
+    note: "Raw Chicago jack track: a bare drum-machine kit under an unbroken sequencer bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 1.05, density: 0.75
+  },
+  farley_jackmaster_funk_love_cant_turn_around: {
+    key: "F", mode: "major", keyVerified: false, swing: 0.05, prog: [0,3,0,4],
+    note: "Chicago vocal house: 909 4/4 with open hats, a plucked bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909"}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  steve_silk_hurley_jack_your_body: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Chicago jack track: a hard machine kit, a busy repeating saw bass, no chords and an occasional bleep. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"saw","busy":0.85}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.15}, brightness: 1, density: 0.8
+  },
+  chip_e_like_this: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,5,2,6],
+    note: "Early Chicago house: a bare drum-machine 4/4, a plucked bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":""}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 0.95, density: 0.65
+  },
+  cajmere_percolator: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,0,5,6],
+    note: "Ghetto-house: a busy 909 hat pattern with rim, a heavy sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","h":"oxoxoxoxoxoxoxox","sh":"","rim":"...x.......x..x."}, bass: {"type":"sub","busy":0.65}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.2}, brightness: 1, density: 0.7
+  },
+  frankie_knuckles_your_love: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.03, prog: [0,5,3,4],
+    note: "Chicago deep house: soft drum-machine 4/4, a sequencer bass, a sustained pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.4}, brightness: 0.95, density: 0.6
+  },
+  frankie_knuckles_the_whistle_song: {
+    key: "G", mode: "major", keyVerified: true, swing: 0.05, prog: [0,4,5,3],
+    note: "Soft early-90s house: deep-house kit with congas, a warm sub bass and electric-piano stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","conga":"x..x..x...x.x..."}, bass: {"type":"sub","busy":0.4}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.85, density: 0.5
+  },
+  frankie_knuckles_presents_satoshi_tomiie_tears: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,6,5,6],
+    note: "Late-80s deep house: soft 909 kit, a sub bass, sustained strings and a light arpeggio. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"deepHouse"}, bass: {"type":"sub","busy":0.45,"vol":0.34}, chords: {"inst":"strings","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 0.9, density: 0.5
+  },
+  mood_ii_swing_magical_life: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,6,5,6],
+    note: "Modern New York deep house: shuffled kit, a soft sub bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"nycGarage","k":"x...x...x...x..x"}, bass: {"type":"sub","busy":0.4}, chords: {"inst":"organ","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.8, density: 0.5
+  },
+  crystal_waters_gypsy_woman: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0.05, prog: [0,6,5,6],
+    note: "Early-90s piano house: 909 4/4, an organ-style bass and off-beat piano. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"house909"}, bass: {"type":"organ","busy":0.6}, chords: {"inst":"piano","rhythm":"offbeat","ext":7}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  robin_s_show_me_love: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,5,2,6],
+    note: "Early-90s house: 909 4/4 with open hats, a saw bass and organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.45}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.05, density: 0.7
+  },
+  black_box_ride_on_time: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0, prog: [0,5,2,6],
+    note: "Italo-house: bright piano-house kit, an octave-bounce bass and piano stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"pianoHouse","k":"x...x...x...x...","kick":{"vol":0.95,"f0":150,"f1":46,"dec":0.28}}, bass: {"type":"octave","busy":0.6}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.1, density: 0.7
+  },
+  snap_rhythm_is_a_dancer: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Eurodance: a hard 909 4/4, a busy octave bass, organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.8}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.15, density: 0.8
+  },
+  cc_music_factory_gonna_make_you_sweat: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,5,2,6],
+    note: "Hip-house dance pop: a hard 909 kit with rim, a plucked bass, organ stabs and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","rim":"...x.......x..x.","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.1, density: 0.75
+  },
+  grover_washington_jr_winelight: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0.14, prog: [0,3,6,2],
+    note: "Smooth-jazz-funk: a soft, swung half-time groove, a sub bass and electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.......x.......","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.6,"f0":110,"f1":48,"dec":0.28},"soft":true}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"bleeps","density":0.15}, brightness: 0.8, density: 0.4
+  },
+  model_500_no_ufos: {
+    key: "G#", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Early Detroit techno: a hard machine kit, a busy plucked bass, a pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","h":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"pluck","busy":0.8}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.5}, brightness: 1.1, density: 0.7
+  },
+  model_500_night_drive_thru_babylon: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.02, prog: [0,5,3,4],
+    note: "Detroit electro-techno: machine kit with 16th hats, a sub bass, strings and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"xxxxxxxxxxxxxxxx"}, bass: {"type":"sub","busy":0.5,"vol":0.36}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1, density: 0.55
+  },
+  cybotron_clear: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Electro: a broken machine kit with cowbell, an unbroken sequencer bass and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"arp","rate":8,"density":0.5}, brightness: 1, density: 0.65
+  },
+  cybotron_alleys_of_your_mind: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Electro: a broken machine kit, a saw bass, sustained strings and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"saw","busy":0.6}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1, density: 0.6
+  },
+  rhythim_is_rhythim_strings_of_life: {
+    key: "F#", mode: "major", keyVerified: false, swing: 0, prog: [0,3,0,4],
+    note: "Detroit house: a bare 909 4/4 with congas, a minimal sub and big piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909","conga":"x..x..x...x.x..."}, bass: {"type":"sub","busy":0.2}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"none"}, brightness: 1.1, density: 0.6
+  },
+  rhythim_is_rhythim_nude_photo: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Raw Detroit house: rough 909 kit, a sub bass, sparse organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":"..x...x...x...x."}, bass: {"type":"sub","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"bleeps","density":0.25}, brightness: 1, density: 0.7
+  },
+  robert_hood_minimal_nation: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Minimal techno: a bare kick, off-beat hat and rim, a lone sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","o":"","rim":"...x.......x..x.","sh":"","kick":{"vol":1,"f0":140,"f1":44,"dec":0.28}}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.9, density: 0.45
+  },
+  jeff_mills_kat_moda_ep: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Driving Detroit techno: hard kick, 16th hats and open hats, a saw bass and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"xxxxxxxxxxxxxxxx","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.45}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.3}, brightness: 1.2, density: 0.85
+  },
+  underground_resistance_riot_ep: {
+    key: "E", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Militant Detroit techno: hard machine kit, a busy saw bass, a dark pad and an arpeggio. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"x.x.x.x.x.x.x.x."}, bass: {"type":"saw","busy":0.7}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.5}, brightness: 1.1, density: 0.85
+  },
+  drexciya_the_quest: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,3,6,2],
+    note: "Electro: a broken machine kit with 16th hats, an unbroken sequencer bass and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"xxxxxxxxxxxxxxxx","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.45}, brightness: 1, density: 0.65
+  },
+  "69_4_jazz_funk_classics": {
+    key: "A", mode: "dorian", keyVerified: false, swing: 0.05, prog: [0,3,0,6],
+    note: "Jazzy Detroit techno: a machine kit with shaker, a sub bass and electric-piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","sh":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"bleeps","density":0.2}, brightness: 0.95, density: 0.55
+  },
+  octave_one_i_believe: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,6,5,6],
+    note: "Detroit house: 909 4/4 with open hats, a plucked bass, strings and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"house909"}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1.05, density: 0.7
+  },
+  reese_just_want_another_chance: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.02, prog: [0,0,5,6],
+    note: "Detroit bass techno: raw 909 kit, a heavy saw bass and a sustained pad. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","o":"..x...x...x...x."}, bass: {"type":"saw","busy":0.7}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 0.95, density: 0.7
+  },
+  afrika_bambaataa_soulsonic_force_planet_rock: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Electro-funk: a broken machine kit, a plucked bass, strings and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":"","kick":{"vol":0.95,"f0":120,"f1":42,"dec":0.4}}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.05, density: 0.65
+  },
+  kraftwerk_trans_europe_express: {
+    key: "C", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Machine-pop: a dry, soft machine kick and snare, an unbroken sequencer bass, strings and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"","o":"","kick":{"vol":0.8,"f0":120,"f1":50,"dec":0.22},"soft":true}, bass: {"type":"seq16","register":0}, chords: {"inst":"strings","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.3}, brightness: 1, density: 0.5
+  },
+  egyptian_lover_egypt_egypt: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.03, prog: [0,3,6,2],
+    note: "West-coast electro: long 808-style kick, a sub bass, no chords and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":"","kick":{"vol":1,"f0":110,"f1":38,"dec":0.6}}, bass: {"type":"sub","busy":0.6}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.5}, brightness: 1, density: 0.65
+  },
+  newcleus_jam_on_it: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,5,2,6],
+    note: "Electro-funk: a broken machine kit, a plucked bass, organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.05, density: 0.65
+  },
+  mantronix_bassline: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Electro: a broken machine kit and a busy saw bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x...x..x..x.x...","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"saw","busy":0.8}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 1, density: 0.7
+  },
+  man_parrish_hip_hop_be_bop: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,6,5,6],
+    note: "Electro: a broken machine kit, a sequencer bass and a fast arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"..x.....x.....x.","o":""}, bass: {"type":"seq16","register":0}, chords: {"inst":"none"}, lead: {"type":"arp","rate":16,"density":0.4}, brightness: 1, density: 0.65
+  },
+  warp_9_light_years_away: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.04, prog: [0,3,6,2],
+    note: "Space-boogie electro: a machine kit, a plucked bass, a pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","cb":"","o":""}, bass: {"type":"pluck","busy":0.5}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.4}, brightness: 1, density: 0.55
+  },
+  sugarhill_gang_rappers_delight: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.08, prog: [0,6,5,6],
+    note: "Disco-band groove: 4/4 with snare on 2 and 4, an octave bass and no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","o":"..x...x...x...x."}, bass: {"type":"octave","busy":0.55}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.95, density: 0.5
+  },
+  grandmaster_flash_furious_five_the_message: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.1, prog: [0,3,6,2],
+    note: "Slow electro-hip-hop: a machine kit, a sub bass, a pad and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.9,"f0":115,"f1":42,"dec":0.4}}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.45
+  },
+  grandmaster_flash_wheels_of_steel: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0.15, prog: [0,0,5,6],
+    note: "Break-driven hip-hop: a sparse breakbeat kit and a sub bass; no chords. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.95, density: 0.4
+  },
+  ll_cool_j_i_need_a_beat: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.12, prog: [0,0,5,6],
+    note: "808-era hip-hop: a long boomy kick, snare on 2 and 4, a sub bass; nothing else. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x......x..x.....","sn":"....x.......x...","h":"","o":"","kick":{"vol":1,"f0":100,"f1":38,"dec":0.55}}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.15}, brightness: 0.9, density: 0.4
+  },
+  run_dmc_its_like_that_sucker_mcs: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.1, prog: [0,3,0,4],
+    note: "Hard drum-machine hip-hop: a big kick and snare and a sub; nothing else. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"","o":"","sh":"","kick":{"vol":1,"f0":105,"f1":40,"dec":0.5}}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.1}, brightness: 0.95, density: 0.35
+  },
+  eric_b_rakim_eric_b_is_president: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.18, prog: [0,0,5,6],
+    note: "Golden-age hip-hop: a swung break kit, a sub bass and sparse electric-piano chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"sub","busy":0.45}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.9, density: 0.45
+  },
+  incredible_bongo_band_bongo_rock: {
+    key: "E", mode: "major", keyVerified: true, swing: 0.1, prog: [0,3,0,4],
+    note: "Percussive breaks: a break kit with congas, a plucked bass and sparse organ stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","conga":"x..x..x...x.x..."}, bass: {"type":"pluck","busy":0.4}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  honey_drippers_impeach_the_president: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.15, prog: [0,0,5,6],
+    note: "Soul-funk break: a loose, dry kit, a plucked bass and sparse electric piano. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.......x.......","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"pluck","busy":0.35}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.9, density: 0.5
+  },
+  james_brown_funky_drummer: {
+    key: "A", mode: "dorian", keyVerified: false, swing: 0.12, prog: [0,3,0,6],
+    note: "Funk groove: a syncopated kick, snare on 2 and 4, a plucked bass and sparse organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"pluck","busy":0.55}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  melvin_bliss_synthetic_substitution: {
+    key: "G", mode: "major", keyVerified: false, swing: 0.14, prog: [0,3,0,4],
+    note: "Break-beat soul: a break kit and a sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":""}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.95, density: 0.45
+  },
+  lyn_collins_think_about_it: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.12, prog: [0,6,5,6],
+    note: "Funk: a syncopated kit with an open hat, a saw bass and piano stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"..x...x...x...x.","sh":""}, bass: {"type":"saw","busy":0.5}, chords: {"inst":"piano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.6
+  },
+  bob_james_two: {
+    key: "F", mode: "major", keyVerified: true, swing: 0.16, prog: [0,3,0,4],
+    note: "Mellow jazz-funk: a soft, swung break, a sub bass and electric-piano chords. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","k":"x.......x.......","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.7,"f0":110,"f1":44,"dec":0.3},"soft":true}, bass: {"type":"sub","busy":0.35}, chords: {"inst":"epiano","rhythm":"stabs","ext":9}, lead: {"type":"none"}, brightness: 0.75, density: 0.35
+  },
+  the_meters_cissy_strut: {
+    key: "C", mode: "mixolydian", keyVerified: false, swing: 0.13, prog: [0,6,3,0],
+    note: "New Orleans funk: a loose, dry kit, a plucked bass and sparse organ stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","kick":{"vol":0.8,"f0":115,"f1":44,"dec":0.28},"soft":true}, bass: {"type":"pluck","busy":0.5}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 0.9, density: 0.5
+  },
+  dennis_coffey_detroit_guitar_band_scorpio: {
+    key: "A", mode: "minor", keyVerified: true, swing: 0.1, prog: [0,0,5,6],
+    note: "Funk-rock break: a driving break kit with an open hat, a plucked bass and sparse organ stabs. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"discoMachine","k":"x.....x...x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"..x...x...x...x.","sh":""}, bass: {"type":"pluck","busy":0.6}, chords: {"inst":"organ","rhythm":"stabs","ext":7,"density":"sparse"}, lead: {"type":"none"}, brightness: 1, density: 0.65
+  },
+  jeff_mills_waveform_transmission_vol_1: {
+    key: "D", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Hard Detroit techno: a hard kick with 16th hats and a dry acid-style bass; no chords. Key: key chosen to suit the genre, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"xxxxxxxxxxxxxxxx"}, bass: {"type":"acid","busy":0.5,"slide":0.15,"res":12}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 1.2, density: 0.85
+  },
+  x_101_x_101: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,3,6,2],
+    note: "Melodic Detroit techno: a hard kick, a sequencer bass, a pad and an arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x."}, bass: {"type":"seq16","register":0}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"arp","rate":8,"density":0.35}, brightness: 1.15, density: 0.85
+  },
+  ben_klock_one: {
+    key: "B", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Berlin techno: a dark kit with off-beat hat, a sub bass; no chords. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","sh":""}, bass: {"type":"sub","busy":0.35,"register":0}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.8, density: 0.6
+  },
+  marcel_dettmann_dettmann: {
+    key: "B", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Berlin techno: a dark kit with rim, a saw bass and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","rim":"...x.......x..x.","h":"..x...x...x...x.","o":""}, bass: {"type":"saw","busy":0.5}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.12}, brightness: 0.75, density: 0.6
+  },
+  ricardo_villalobos_alcachofa: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0.09, prog: [0,0,0,0],
+    note: "Loose micro-house: a small kit with rim and shaker, a sub bass and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","rim":"...x.......x..x.","sh":"x.x.x.x.x.x.x.x.","o":""}, bass: {"type":"sub","busy":0.5}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.25}, brightness: 0.85, density: 0.4
+  },
+  basic_channel_phylyps_trak: {
+    key: "B", mode: "phrygian", keyVerified: false, swing: 0, prog: [0,1,0,6],
+    note: "Dub techno: a soft 4/4 with a shaker, a sub bass and spaced chord stabs. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"","o":"","sh":"x.x.x.x.x.x.x.x."}, bass: {"type":"sub","busy":0.25}, chords: {"inst":"epiano","rhythm":"x.....x.........","ext":7}, lead: {"type":"none"}, brightness: 0.65, density: 0.35
+  },
+  basic_channel_quadrant_dub: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,0,0],
+    note: "Dub techno: a soft kick with a rim, a sparse sub bass and a sustained pad. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","h":"","o":"","sh":"","rim":"...x.......x..x."}, bass: {"type":"sub","busy":0.2}, chords: {"inst":"pad","rhythm":"sustained","ext":7}, lead: {"type":"none"}, brightness: 0.6, density: 0.3
+  },
+  plastikman_sheet_one: {
+    key: "B", mode: "minor", keyVerified: true, swing: 0, prog: [0,0,0,0],
+    note: "Minimal acid: a bare kit with off-beat hat and shaker, a resonant acid-style bass; no chords. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"tr909raw","c":"","h":"..x...x...x...x.","o":"","sh":"x.x.x.x.x.x.x.x."}, bass: {"type":"acid","busy":0.45,"slide":0.2,"res":12}, chords: {"inst":"none"}, lead: {"type":"none"}, brightness: 0.85, density: 0.55
+  },
+  joey_beltram_energy_flash: {
+    key: "A", mode: "minor", keyVerified: false, swing: 0, prog: [0,0,5,6],
+    note: "Hard techno: a pounding kick, a busy saw bass, organ stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"tr909raw","c":"","h":"x.x.x.x.x.x.x.x.","kick":{"vol":1,"f0":170,"f1":46,"dec":0.32}}, bass: {"type":"saw","busy":0.85}, chords: {"inst":"organ","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.4}, brightness: 1.2, density: 0.9
+  },
+  gas_pop: {
+    key: "C", mode: "minor", keyVerified: true, swing: 0, prog: [0,0,0,0],
+    note: "Ambient techno: a soft kick pulse and nothing else, a sub bass and a slow pad. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","k":"x...x...x...x...","c":"","sn":"","h":"","o":"","sh":"","rim":"","kick":{"vol":0.55,"f0":100,"f1":44,"dec":0.5},"soft":true}, bass: {"type":"sub","busy":0.15}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"none"}, brightness: 0.6, density: 0.25
+  },
+  aphex_twin_selected_ambient_works_85_92: {
+    key: "A#", mode: "major", keyVerified: false, swing: 0.05, prog: [0,3,0,4],
+    note: "Early ambient techno: a soft, light break, a sub bass, sparse electric-piano chords and a few bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","k":"x.........x.....","sn":"....x.......x...","c":"","h":"x.x.x.x.x.x.x.x.","o":"","sh":"","soft":true,"kick":{"vol":0.6,"f0":110,"f1":44,"dec":0.3}}, bass: {"type":"sub","busy":0.3}, chords: {"inst":"epiano","rhythm":"stabs","ext":9,"density":"sparse"}, lead: {"type":"bleeps","density":0.2}, brightness: 0.7, density: 0.3
+  },
+  klf_chill_out: {
+    key: "C", mode: "major", keyVerified: true, swing: 0, prog: [0,3,0,4],
+    note: "Ambient: no drums, a slow sub bass, a sustained pad and a few bleeps. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","k":"","c":"","sn":"","h":"","o":"","sh":"","rim":""}, bass: {"type":"sub","busy":0.15}, chords: {"inst":"pad","rhythm":"sustained","ext":9}, lead: {"type":"bleeps","density":0.12}, brightness: 0.6, density: 0.2
+  },
+  the_orb_adventures_beyond_the_ultraworld: {
+    key: "C", mode: "major", keyVerified: false, swing: 0, prog: [0,5,3,4],
+    note: "Ambient house: only a soft shaker, a slow sub bass, a string bed and a light arpeggio. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"deepHouse","k":"","c":"","sn":"","h":"","o":"","sh":"x.x.x.x.x.x.x.x.","rim":"","soft":true}, bass: {"type":"sub","busy":0.2}, chords: {"inst":"strings","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.2}, brightness: 0.7, density: 0.3
+  },
+  global_communication_76_14: {
+    key: "D", mode: "major", keyVerified: true, swing: 0, prog: [0,3,0,4],
+    note: "Ambient: no drums, a very slow sub bass, a sustained electric-piano bed and a light arpeggio. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"deepHouse","k":"","c":"","sn":"","h":"","o":"","sh":"","rim":""}, bass: {"type":"sub","busy":0.1}, chords: {"inst":"epiano","rhythm":"sustained","ext":9}, lead: {"type":"arp","rate":8,"density":0.25}, brightness: 0.6, density: 0.2
+  },
+  alexander_robotnick_problemes_d_amour: {
+    key: "B", mode: "minor", keyVerified: false, swing: 0, prog: [0,5,2,6],
+    note: "Italo: a machine kit, a 16th octave bass, no chords and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","c":"....x.......x..."}, bass: {"type":"octave","busy":0.85}, chords: {"inst":"none"}, lead: {"type":"bleeps","density":0.45}, brightness: 1.1, density: 0.75
+  },
+  klein_mbo_dirty_talk: {
+    key: "F", mode: "major", keyVerified: false, swing: 0, prog: [0,5,3,4],
+    note: "Italo-disco: a machine kit, a busy plucked bass, piano stabs and bleeps. Key: key from a weak preview estimate or genre habit, unverified.",
+    kit: {"family":"discoMachine","h":"..x...x...x...x."}, bass: {"type":"pluck","busy":0.8}, chords: {"inst":"piano","rhythm":"stabs","ext":7}, lead: {"type":"bleeps","density":0.3}, brightness: 1.05, density: 0.7
+  },
+  roger_sanchez_another_chance: {
+    key: "G", mode: "minor", keyVerified: true, swing: 0.03, prog: [0, 5, 2, 6],
+    note: "Early-2000s filter-house: a driving 909 kit with off-beat open hat, a busy saw bass, piano stabs and the odd bleep. Key: key and mode measured from the preview (confident).",
+    kit: {"family":"house909","sh":"xxxxxxxxxxxxxxxx"}, bass: {"type":"saw","busy":0.7}, chords: {"inst":"piano","rhythm":"stabs","ext":9}, lead: {"type":"bleeps","density":0.2}, brightness: 1.15, density: 0.75
   }
 };
 })();
