@@ -98,6 +98,9 @@ store and company in the story is fictional.
 
 ## Repo map
 
+`CLAUDE.md` and `.claude/` hold the Claude Code setup: project rules, a rebuild hook, a commit gate, the `/ship` and
+`/record` skills and two read-only review agents.
+
 - `src/`: the game source (`core/` engine, audio and paint kit; `data/` records, gear, lore, style profiles; `acts/` the five levels; `minigames/`; `site/` hosted extra pages).
 - `tools/`: build script (`build.mjs`), playtest, walkthrough and measurement tools.
 - `tests/`: headless test scripts (see How to test in `docs/LATEST.md`). `node tests/all.mjs` builds to a scratch file and runs every check, printing a pass/fail table.

@@ -53,6 +53,11 @@ Keep a timestamped context dump (the context entries below, and now this file) a
 
 ## How work is run
 
+**Claude Code setup (2026-12-01).** `CLAUDE.md` holds the project rules; `.claude/settings.json` wires two hooks
+(`rebuild.sh` rebuilds `dist/` after any `src/` edit; `precommit.sh` blocks a `git commit` whose staged `src/`
+change has a stale `dist/` or fails `tests/regress.mjs`); skills `/ship` (full test, PR, merge, deploy check) and
+`/record <id>` (retune one style profile); read-only agents `playtester` and `style-auditor`.
+
 **How fixes are run.** Split by file ownership so no two agents edit the same file (act3, act4, act5, `src/core` +
 `src/game.js` + `src/style.css`, and mini-game files). Each agent builds scratch copies with `--out` (never the plain
 build while others work), must keep its level's walkthrough passing, and reports back; the coordinator commits. The
