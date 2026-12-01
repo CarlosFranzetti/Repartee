@@ -330,7 +330,7 @@ TITLE; SAVE and QUIT are disabled while a cutscene or mini-game runs, LOAD answe
   down) and pauses the streaming-patch `<audio>` elements.
 
 **Sound switch**: one state, `RP.setMute(bool)` / `RP.toggleMute()` / `RP.isMuted()`, stored in `reparte.muted`. The SND
-button, the pause overlay, the title's SOUND button and the `M` key (not inside mini-games or text boxes) all use it.
+button, the pause overlay, the title's OPTIONS, SOUND button and the `M` key (not inside mini-games or text boxes) all use it.
 Any button with `data-mute-label="SOUND"` gets its label kept in step. Note: mini-games that wire their own nodes
 straight to `AC.destination` (beat.Match does) bypass the master mute; they only check `RP.audio.muted` when they start.
 
@@ -629,7 +629,7 @@ styles. Give every speaking character a `voice` color. Use `expr` ("angry", "hap
 Eight mini-games in the story, each a module in `src/minigames/<id>.js`. Eight more are retired: their code is in
 `src/minigames/retired/` (left out of the build) and their rows below are marked *retired*; the story replaces them with
 short scenes. Acts call them with
-`const res = await RP.mg.play(id, params)`. The Mini-Game Arcade (title screen) calls them with
+`const res = await RP.mg.play(id, params)`. The Mini-Game Arcade (title screen, EXTRAS, then MINI-GAMES) calls them with
 `{ arcade: true, difficulty: 2 }`, so **every param is optional** and each game must invent
 sensible defaults (usually real records picked from `RP.data.records`).
 
